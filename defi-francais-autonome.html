@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Défi du français</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Concept: un cahier Seyès (lignes bleues, marge rouge) ; chaque jeu est une page du cahier. */
+:root {
+  --paper: #fbfaf4;
+  --page: #eef1f8;
+  --ink: #1f2a44;
+  --soft: #5b6682;
+  --line: #cfd9ee;
+  --margin: #d9534f;
+  --accent: #2b5fd9;
+  --accent-ink: #ffffff;
+  --ok: #1f8a4c;
+  --ok-bg: #dcf3e5;
+  --bad: #c2352f;
+  --bad-bg: #fbe0de;
+  --star: #e8a400;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Andika", "Comic Sans MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+    --margin: #ef7b76; --accent: #7aa2ff; --accent-ink: #0f1730;
+    --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --star: #ffc933;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+  --margin: #ef7b76; --accent: #7aa2ff; --accent-ink: #0f1730;
+  --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --star: #ffc933;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2 { font-family: var(--font-display); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; }
+h2 { font-size: 1.6rem; font-weight: 800; }
+p { margin: 0; }
+.muted { color: var(--soft); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.namebox { display: grid; gap: 4px; min-width: 0; }
+.namebox label { font-size: .85rem; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.namebox input {
+  font: inherit; font-size: 1.15rem; padding: 10px 14px; min-height: 48px; width: 240px; max-width: 100%;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink);
+}
+.total { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+.total .star { color: var(--star); }
+
+.sheet {
+  position: relative; background-color: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);
+  padding: 24px 24px 24px 56px;
+}
+.sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 36px; border-left: 2px solid var(--margin); opacity: .8; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.level {
+  width: 100%; text-align: left; min-height: 120px; background: var(--paper); border: 2px solid var(--line);
+  border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start;
+}
+.level:hover { border-color: var(--accent); }
+.level .name { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1.15; }
+.level .sub { color: var(--soft); font-size: .95rem; }
+.level .stars { font-size: 1.4rem; letter-spacing: 3px; color: var(--line); margin-top: auto; }
+.level .stars .on { color: var(--star); }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.back { background: none; border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; }
+.back:hover { border-color: var(--accent); }
+.progress { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.prompt { font-size: clamp(1.4rem, 4.5vw, 1.9rem); margin-bottom: 18px; line-height: 1.5; font-weight: 700; }
+.blank { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--ink); text-align: center; color: var(--accent); }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.opt {
+  min-height: 64px; font-size: 1.45rem; font-weight: 700; padding: 10px 14px; border-radius: 12px;
+  background: var(--paper); border: 3px solid var(--accent); color: var(--ink);
+}
+.opt:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.opt.dim { opacity: .45; border-color: var(--line); }
+.feedback { margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-size: 1.1rem; background: var(--paper); border: 2px solid var(--line); }
+.feedback.ok { border-color: var(--ok); background: var(--ok-bg); }
+.feedback.ko { border-color: var(--bad); background: var(--bad-bg); }
+.feedback b { font-family: var(--font-display); font-size: 1.25rem; }
+.primary {
+  margin-top: 16px; min-height: 56px; padding: 10px 28px; font-size: 1.25rem; font-weight: 700; border: 0; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink);
+}
+.primary:disabled { opacity: .45; cursor: default; }
+.secondary { margin-top: 16px; min-height: 56px; padding: 10px 22px; font-size: 1.1rem; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; min-height: 64px; }
+.zone { margin-bottom: 18px; padding: 10px; border-radius: 12px; border: 2px dashed var(--line); background: var(--paper); min-height: 84px; }
+.zone .label { font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); margin-bottom: 6px; }
+.tile { min-height: 52px; padding: 8px 16px; font-size: 1.3rem; font-weight: 700; border-radius: 10px; border: 2px solid var(--accent); background: var(--paper); }
+.tile:hover { background: var(--accent); color: var(--accent-ink); }
+
+.result { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.result .big { font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1; }
+.result .stars { font-size: 3rem; letter-spacing: 6px; color: var(--line); }
+.result .stars .on { color: var(--star); }
+.result .who { color: var(--soft); }
+@media (max-width: 480px) { .sheet { padding: 18px 16px 18px 46px; } .sheet::before { left: 30px; } }
+@media (prefers-reduced-motion: reduce) { .progress > i { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Banques de questions ---------- */
+  var HOMO_TIPS = {
+    a: "« a » est le verbe avoir : on peut dire « avait ».",
+    "à": "« à » n’est pas le verbe avoir : on ne peut pas dire « avait ».",
+    est: "« est » est le verbe être : on peut dire « était ».",
+    et: "« et » relie deux mots : on peut dire « et puis ».",
+    son: "« son » veut dire « le sien » : on peut dire « mon ».",
+    sont: "« sont » est le verbe être : on peut dire « étaient ».",
+    on: "« on » veut dire « il » : on peut dire « il ».",
+    ont: "« ont » est le verbe avoir : on peut dire « avaient »."
+  };
+  function h(q, pair, a) { return { q: q, o: pair, a: a, tip: HOMO_TIPS[a.toLowerCase()] || HOMO_TIPS[a] }; }
+  var AAA = ["a", "à"], EET = ["est", "et"], SS = ["son", "sont"], OO = ["on", "ont"];
+  var HOMO = [
+    h("Marie ___ un chat.", AAA, "a"), h("Nous allons ___ la patinoire.", AAA, "à"),
+    h("Il ___ froid ce matin.", AAA, "a"), h("Je vais ___ l’école.", AAA, "à"),
+    h("Léo ___ gagné la partie.", AAA, "a"), h("Elle donne un cadeau ___ son ami.", AAA, "à"),
+    h("Ma sœur ___ dix ans.", AAA, "a"), h("Le train arrive ___ la gare.", AAA, "à"),
+    h("On joue ___ la cachette.", AAA, "à"), h("Zoé ___ peur du noir.", AAA, "a"),
+    h("Le ciel ___ bleu.", EET, "est"), h("J’aime les pommes ___ les poires.", EET, "et"),
+    h("Mon chien ___ gentil.", EET, "est"), h("Léa ___ Tom jouent dehors.", EET, "et"),
+    h("La soupe ___ chaude.", EET, "est"), h("Il neige ___ il fait froid.", EET, "et"),
+    h("Le lac ___ gelé.", EET, "est"), h("Elle mange du pain ___ du fromage.", EET, "et"),
+    h("Les enfants ___ contents.", SS, "sont"), h("Léo range ___ sac.", SS, "son"),
+    h("Elles ___ en retard.", SS, "sont"), h("Max a perdu ___ crayon.", SS, "son"),
+    h("Mes amis ___ gentils.", SS, "sont"), h("Julie lit ___ livre.", SS, "son"),
+    h("___ joue dehors.", OO, "On"), h("Les filles ___ chaud.", OO, "ont"),
+    h("___ va au gymnase.", OO, "On"), h("Ils ___ un beau dessin.", OO, "ont"),
+    h("Mes amis ___ faim.", OO, "ont"), h("___ mange à midi.", OO, "On")
+  ];
+
+  var MASC = ["crayon", "cahier", "bureau", "tableau", "livre", "manteau", "hiver", "orage", "traîneau", "sac", "ballon"];
+  var FEM = ["règle", "fenêtre", "gomme", "porte", "tuque", "école", "botte", "patinoire", "chaise", "neige", "mitaine"];
+  var GENRE = [];
+  MASC.forEach(function (w) { GENRE.push({ q: "___ " + w, o: ["un", "une"], a: "un", tip: "On dit « un " + w + " »." }); });
+  FEM.forEach(function (w) { GENRE.push({ q: "___ " + w, o: ["un", "une"], a: "une", tip: "On dit « une " + w + " »." }); });
+
+  function pl(sing, opts, ans, tip) { return { q: "Un " + sing + ", deux ___", o: opts, a: ans, tip: tip }; }
+  var PLURIEL = [
+    pl("cheval", ["chevals", "chevaux", "chevaus"], "chevaux", "Les noms en -al font -aux au pluriel."),
+    pl("animal", ["animals", "animaus", "animaux"], "animaux", "Les noms en -al font -aux au pluriel."),
+    pl("journal", ["journaux", "journals", "journaus"], "journaux", "Les noms en -al font -aux au pluriel."),
+    pl("canal", ["canals", "canaux", "canaus"], "canaux", "Les noms en -al font -aux au pluriel."),
+    pl("gâteau", ["gâteaus", "gâteaux", "gâteau"], "gâteaux", "Les noms en -eau prennent un x au pluriel."),
+    pl("oiseau", ["oiseaus", "oiseau", "oiseaux"], "oiseaux", "Les noms en -eau prennent un x au pluriel."),
+    pl("chapeau", ["chapeaux", "chapeaus", "chapeau"], "chapeaux", "Les noms en -eau prennent un x au pluriel."),
+    pl("château", ["châteaus", "châteaux", "château"], "châteaux", "Les noms en -eau prennent un x au pluriel."),
+    pl("jeu", ["jeus", "jeux", "jeu"], "jeux", "Les noms en -eu prennent un x au pluriel."),
+    pl("bijou", ["bijous", "bijoux", "bijou"], "bijoux", "Bijou est une exception : on écrit des bijoux."),
+    pl("bras", ["bras", "brax", "brass"], "bras", "Les noms qui finissent par -s ne changent pas."),
+    pl("nez", ["nez", "nezs", "nex"], "nez", "Les noms qui finissent par -z ne changent pas.")
+  ];
+
+  function v(q, opts, ans) { return { q: q, o: opts, a: ans, tip: "La bonne réponse est « " + ans + " »." }; }
+  var PRESENT = [
+    v("Nous ___ (aller) à la patinoire.", ["allons", "vont", "allez"], "allons"),
+    v("Elles ___ (avoir) froid.", ["ont", "avez", "a"], "ont"),
+    v("Je ___ (finir) mes devoirs.", ["finis", "finit", "finissons"], "finis"),
+    v("Tu ___ (être) en retard.", ["es", "est", "êtes"], "es"),
+    v("Vous ___ (aimer) le chocolat.", ["aimez", "aiment", "aimons"], "aimez"),
+    v("Il ___ (avoir) un chat.", ["a", "as", "ont"], "a"),
+    v("Ils ___ (être) fatigués.", ["sont", "êtes", "est"], "sont"),
+    v("Nous ___ (finir) en premier.", ["finissons", "finissent", "finissez"], "finissons"),
+    v("Je ___ (aller) à l’école.", ["vais", "vas", "va"], "vais"),
+    v("Tu ___ (aimer) lire.", ["aimes", "aime", "aiment"], "aimes"),
+    v("Elle ___ (finir) son dessin.", ["finit", "finis", "finissent"], "finit"),
+    v("Vous ___ (être) gentils.", ["êtes", "sont", "es"], "êtes")
+  ];
+  var IMPARFAIT = [
+    v("Hier, j’___ (être) fatigué.", ["étais", "était", "étions"], "étais"),
+    v("Nous ___ (avoir) peur.", ["avions", "avaient", "avais"], "avions"),
+    v("Il ___ (aller) à la pêche.", ["allait", "allais", "allions"], "allait"),
+    v("Elles ___ (aimer) jouer.", ["aimaient", "aimait", "aimions"], "aimaient"),
+    v("Tu ___ (finir) tes devoirs.", ["finissais", "finissait", "finissions"], "finissais"),
+    v("Vous ___ (être) à la maison.", ["étiez", "étaient", "étions"], "étiez"),
+    v("Ils ___ (avoir) faim.", ["avaient", "avait", "avions"], "avaient"),
+    v("Je ___ (aller) au parc.", ["allais", "allait", "allions"], "allais"),
+    v("Nous ___ (finir) tôt.", ["finissions", "finissaient", "finissiez"], "finissions"),
+    v("Elle ___ (aimer) la neige.", ["aimait", "aimais", "aimaient"], "aimait")
+  ];
+
+  function ac(q, opts, ans, tip) { return { q: q, o: opts, a: ans, tip: tip }; }
+  var ACCORD = [
+    ac("Les enfants ___ dans la cour.", ["joue", "jouent"], "jouent", "« Les enfants » veut dire « ils » : le verbe finit par -ent."),
+    ac("Mon chat ___ sur le divan.", ["dort", "dorment"], "dort", "« Mon chat » veut dire « il » : un seul sujet."),
+    ac("Les oiseaux ___ dans le ciel.", ["vole", "volent"], "volent", "« Les oiseaux » veut dire « ils » : le verbe finit par -ent."),
+    ac("Léa ___ son dessin.", ["colorie", "colorient"], "colorie", "« Léa » veut dire « elle » : un seul sujet."),
+    ac("Mes amis ___ à la patinoire.", ["va", "vont"], "vont", "« Mes amis » veut dire « ils » : on écrit « vont »."),
+    ac("Le professeur ___ la leçon.", ["explique", "expliquent"], "explique", "« Le professeur » veut dire « il » : un seul sujet."),
+    ac("Les élèves ___ leurs cahiers.", ["ouvre", "ouvrent"], "ouvrent", "« Les élèves » veut dire « ils » : le verbe finit par -ent."),
+    ac("La neige ___ sur la ville.", ["tombe", "tombent"], "tombe", "« La neige » veut dire « elle » : un seul sujet."),
+    ac("Tom et Léa ___ au hockey.", ["joue", "jouent"], "jouent", "« Tom et Léa » veut dire « ils » : il y a deux personnes."),
+    ac("Les chiens de mon voisin ___ fort.", ["aboie", "aboient"], "aboient", "Le sujet est « les chiens » (pluriel), pas « voisin »."),
+    ac("Le chat des voisins ___ dans le jardin.", ["court", "courent"], "court", "Le sujet est « le chat » (un seul), pas « voisins »."),
+    ac("Les filles de ma classe ___ gentilles.", ["est", "sont"], "sont", "Le sujet est « les filles » (pluriel) : on écrit « sont »."),
+    ac("Ma mère ___ le souper.", ["prépare", "préparent"], "prépare", "« Ma mère » veut dire « elle » : un seul sujet."),
+    ac("Les fleurs ___ au printemps.", ["pousse", "poussent"], "poussent", "« Les fleurs » veut dire « elles » : le verbe finit par -ent.")
+  ];
+
+  function o(opts, ans) { return { q: "Quelle est la bonne orthographe ?", o: opts, a: ans, tip: "On écrit : " + ans + "." }; }
+  var MOTS = [
+    o(["baucoup", "beaucoup", "beaucou"], "beaucoup"), o(["toujour", "toujours", "toujous"], "toujours"),
+    o(["souvant", "souvent", "souvend"], "souvent"), o(["maintenent", "maintenant", "maintenan"], "maintenant"),
+    o(["aujourdhui", "aujourd’hui", "aujourd’uit"], "aujourd’hui"), o(["pourquoi", "pourquois", "pourkoi"], "pourquoi"),
+    o(["aprés", "après", "apres"], "après"), o(["aussi", "ausi", "aucy"], "aussi"),
+    o(["avent", "avant", "avan"], "avant"), o(["quant", "quand", "quan"], "quand"),
+    o(["avek", "avec", "avecque"], "avec"), o(["parceque", "parce que", "parse que"], "parce que")
+  ];
+
+  var PHRASES = [
+    "Le chat dort sur le divan.", "Nous allons à la patinoire.", "Mon ami aime les pommes rouges.",
+    "Les enfants jouent dans la neige.", "Elle finit son dessin avant la récréation.", "Il fait froid en hiver.",
+    "Ma sœur a perdu sa tuque.", "Tu es en retard ce matin.", "Les élèves lisent un livre.",
+    "Mon père prépare le souper."
+  ];
+
+  var LEVELS = [
+    { id: "homo", name: "a / à, est / et, son / sont, on / ont", sub: "Les homophones", kind: "choice", bank: HOMO, n: 10 },
+    { id: "genre", name: "un ou une ?", sub: "Masculin et féminin", kind: "choice", bank: GENRE, n: 10 },
+    { id: "pluriel", name: "Le pluriel des noms", sub: "-aux, -eaux, -eux…", kind: "choice", bank: PLURIEL, n: 10 },
+    { id: "present", name: "Verbes au présent", sub: "être, avoir, aimer, finir, aller", kind: "choice", bank: PRESENT, n: 10 },
+    { id: "imparfait", name: "Verbes à l’imparfait", sub: "être, avoir, aimer, finir, aller", kind: "choice", bank: IMPARFAIT, n: 10 },
+    { id: "accord", name: "Accord du verbe avec son sujet", sub: "Qui fait l’action ?", kind: "choice", bank: ACCORD, n: 10 },
+    { id: "mots", name: "Mots courants", sub: "Choisis la bonne orthographe", kind: "choice", bank: MOTS, n: 10 },
+    { id: "phrase", name: "Remets la phrase en ordre", sub: "Touche les mots dans le bon ordre", kind: "order", bank: PHRASES, n: 8 }
+  ];
+
+  /* ---------- Utilitaires ---------- */
+  function shuffle(a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
+  function store(k, val) {
+    try { if (val === undefined) { return window.localStorage.getItem(k); } window.localStorage.setItem(k, val); } catch (e) { return null; }
+    return null;
+  }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function starsFor(score, n) { var p = score / n; return p >= 0.9 ? 3 : p >= 0.7 ? 2 : p >= 0.5 ? 1 : 0; }
+  function starRow(count) {
+    var s = el("div", { class: "stars", "aria-label": count + " étoile" + (count > 1 ? "s" : "") + " sur 3" });
+    for (var i = 0; i < 3; i++) s.appendChild(el("span", { class: i < count ? "on" : "", text: "★" }));
+    return s;
+  }
+
+  var best = {};
+  try { best = JSON.parse(store("dfr-best") || "{}") || {}; } catch (e) { best = {}; }
+  var playerName = store("dfr-name") || "";
+  var app = document.getElementById("app");
+  var run = null;
+
+  function totalStars() { return LEVELS.reduce(function (s, l) { return s + (best[l.id] || 0); }, 0); }
+
+  /* ---------- Menu ---------- */
+  function showMenu() {
+    run = null;
+    app.innerHTML = "";
+    var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
+    input.addEventListener("input", function () { playerName = input.value.trim(); store("dfr-name", playerName); });
+    var head = el("header", { class: "top" }, [
+      el("div", {}, [el("h1", { text: "Le Défi du français" }), el("p", { class: "muted", text: "Choisis un jeu. Fais de ton mieux : une étoile par bon résultat !" })]),
+      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+    ]);
+    var list = el("ul", { class: "levels" });
+    LEVELS.forEach(function (l) {
+      var b = el("button", { class: "level", type: "button", onclick: function () { startLevel(l); } }, [
+        el("span", { class: "name", text: l.name }), el("span", { class: "sub", text: l.sub }), starRow(best[l.id] || 0)
+      ]);
+      list.appendChild(el("li", {}, [b]));
+    });
+    var total = el("p", { class: "total" }, [document.createTextNode("Mes étoiles : "), el("span", { class: "star", text: "★ " }), document.createTextNode(totalStars() + " / " + LEVELS.length * 3)]);
+    app.appendChild(head);
+    app.appendChild(list);
+    app.appendChild(total);
+  }
+
+  /* ---------- Jeu ---------- */
+  function startLevel(l) {
+    var qs = shuffle(l.bank).slice(0, l.n);
+    run = { level: l, qs: qs, i: 0, score: 0 };
+    showQuestion();
+  }
+
+  function frame(inner) {
+    var l = run.level;
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [
+      el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }),
+      el("strong", { text: l.name }),
+      el("span", { class: "muted", text: "Question " + (run.i + 1) + " / " + run.qs.length })
+    ]));
+    var pr = el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(run.qs.length), "aria-valuenow": String(run.i) }, [el("i", {})]);
+    pr.firstChild.style.width = (run.i / run.qs.length * 100) + "%";
+    app.appendChild(pr);
+    app.appendChild(el("div", { class: "sheet" }, inner));
+  }
+
+  function promptNode(q) {
+    var p = el("p", { class: "prompt" });
+    var parts = q.split("___");
+    p.appendChild(document.createTextNode(parts[0]));
+    if (parts.length > 1) {
+      p.appendChild(el("span", { class: "blank", text: " " }));
+      p.appendChild(document.createTextNode(parts.slice(1).join("___")));
+    }
+    return p;
+  }
+
+  function showQuestion() {
+    var item = run.qs[run.i];
+    if (run.level.kind === "order") return showOrder(item);
+    var opts = el("div", { class: "options" });
+    var fb = el("div", { "aria-live": "polite" });
+    var shown = shuffle(item.o);
+    var buttons = shown.map(function (txt) {
+      return el("button", { class: "opt", type: "button", text: txt, onclick: function () { answer(txt, buttons, item, fb); } });
+    });
+    buttons.forEach(function (b) { opts.appendChild(b); });
+    frame([promptNode(item.q), opts, fb]);
+  }
+
+  function nextButton(label) {
+    return el("button", { class: "primary", type: "button", text: label, onclick: function () { run.i += 1; if (run.i >= run.qs.length) showResult(); else showQuestion(); } });
+  }
+
+  function answer(txt, buttons, item, fb) {
+    var good = txt === item.a;
+    if (good) run.score += 1;
+    buttons.forEach(function (b) {
+      b.disabled = true;
+      if (b.textContent === item.a) b.classList.add("right");
+      else if (b.textContent === txt) b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+    var blank = app.querySelector(".blank");
+    if (blank) blank.textContent = item.a;
+    fb.innerHTML = "";
+    var box = el("div", { class: "feedback " + (good ? "ok" : "ko") }, [
+      el("b", { text: good ? "Bravo ! " : "Pas tout à fait. " }), document.createTextNode(item.tip || "")
+    ]);
+    fb.appendChild(box);
+    var last = run.i === run.qs.length - 1;
+    fb.appendChild(nextButton(last ? "Voir mon résultat" : "Question suivante →"));
+    fb.querySelector(".primary").focus();
+  }
+
+  /* ---------- Phrase à remettre en ordre ---------- */
+  function showOrder(sentence) {
+    var words = sentence.split(" ");
+    var pool = shuffle(words.map(function (w, i) { return { w: w, id: i }; }));
+    if (pool.map(function (x) { return x.w; }).join(" ") === sentence) pool = shuffle(pool);
+    var built = [];
+    var done = false;
+    var fb = el("div", { "aria-live": "polite" });
+    var poolBox = el("div", { class: "tiles" });
+    var buildBox = el("div", { class: "tiles" });
+    var check = el("button", { class: "primary", type: "button", text: "Vérifier", disabled: "disabled" });
+    var clear = el("button", { class: "secondary", type: "button", text: "Tout effacer" });
+
+    function draw() {
+      poolBox.innerHTML = ""; buildBox.innerHTML = "";
+      pool.forEach(function (t) {
+        poolBox.appendChild(el("button", { class: "tile", type: "button", text: t.w, onclick: function () {
+          if (done) return; pool = pool.filter(function (x) { return x !== t; }); built.push(t); draw(); } }));
+      });
+      built.forEach(function (t) {
+        buildBox.appendChild(el("button", { class: "tile", type: "button", text: t.w, onclick: function () {
+          if (done) return; built = built.filter(function (x) { return x !== t; }); pool.push(t); draw(); } }));
+      });
+      if (pool.length === 0) check.removeAttribute("disabled"); else check.setAttribute("disabled", "disabled");
+    }
+    clear.addEventListener("click", function () { if (done) return; pool = pool.concat(built); built = []; pool = shuffle(pool); draw(); });
+    check.addEventListener("click", function () {
+      if (done) return; done = true;
+      var good = built.map(function (t) { return t.w; }).join(" ") === sentence;
+      if (good) run.score += 1;
+      check.hidden = true; clear.hidden = true;
+      var box = el("div", { class: "feedback " + (good ? "ok" : "ko") }, [
+        el("b", { text: good ? "Bravo ! " : "Pas tout à fait. " }),
+        document.createTextNode(good ? "La phrase est bien construite." : "La bonne phrase : « " + sentence + " »")
+      ]);
+      fb.appendChild(box);
+      var last = run.i === run.qs.length - 1;
+      fb.appendChild(nextButton(last ? "Voir mon résultat" : "Phrase suivante →"));
+      fb.querySelector(".primary").focus();
+    });
+
+    var zone1 = el("div", { class: "zone" }, [el("div", { class: "label", text: "Ma phrase" }), buildBox]);
+    var zone2 = el("div", { class: "zone" }, [el("div", { class: "label", text: "Les mots" }), poolBox]);
+    frame([el("p", { class: "prompt", text: "Remets les mots dans le bon ordre." }), zone1, zone2, el("div", { class: "row" }, [check, clear]), fb]);
+    draw();
+  }
+
+  /* ---------- Résultat ---------- */
+  function showResult() {
+    var l = run.level, n = run.qs.length, s = run.score, st = starsFor(s, n);
+    if (st > (best[l.id] || 0)) { best[l.id] = st; store("dfr-best", JSON.stringify(best)); }
+    var msg = st === 3 ? "Excellent travail !" : st === 2 ? "Très bien !" : st === 1 ? "Bon début, continue !" : "Essaie encore, tu vas y arriver !";
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }), el("strong", { text: l.name })]));
+    var box = el("div", { class: "sheet result" }, [
+      el("h2", { text: msg }),
+      el("div", { class: "big", text: s + " / " + n }),
+      starRow(st),
+      el("p", { class: "who", text: (playerName ? playerName + " · " : "") + l.name }),
+      el("div", { class: "row" }, [
+        el("button", { class: "primary", type: "button", text: "Rejouer ce jeu", onclick: function () { startLevel(l); } }),
+        el("button", { class: "secondary", type: "button", text: "Choisir un autre jeu", onclick: showMenu })
+      ])
+    ]);
+    app.appendChild(box);
+  }
+
+  showMenu();
+})();
+</script>
+
+</body>
+</html>
