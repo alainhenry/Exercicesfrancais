@@ -60,6 +60,14 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 .namebox input { font: inherit; font-size: 1.15rem; padding: 10px 14px; min-height: 48px; width: 240px; max-width: 100%; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); }
 .total { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
 
+.chrono { display: grid; gap: 8px; }
+.chrono .label { font-size: .85rem; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.chrono .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice { min-height: 48px; padding: 8px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); }
+.choice:hover { border-color: var(--accent); }
+.choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.clock { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; padding: 2px 12px; border-radius: 99px; border: 2px solid var(--accent); font-variant-numeric: tabular-nums; }
+.clock.low { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
 .belts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
 .beltcard { width: 100%; text-align: left; min-height: 150px; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
 .beltcard:hover { border-color: var(--accent); }
@@ -231,18 +239,38 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   try { best = JSON.parse(store("kdt-best") || "{}") || {}; } catch (e) { best = {}; }
   var playerName = store("dfr-name") || "";
   var app = document.getElementById("app");
-  var run = null, keyHandler = null, timer = null;
+  var run = null, keyHandler = null, timer = null, clockId = null;
+  var limit = parseInt(store("kdt-limit") || "0", 10) || 0;   /* durée du chrono en secondes, 0 = sans chrono */
+  if ([0, 60, 120, 180].indexOf(limit) < 0) limit = 0;
 
   function cleanup() {
     if (keyHandler) { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     if (timer) { clearTimeout(timer); timer = null; }
   }
+  function stopClock() { if (clockId) { clearInterval(clockId); clockId = null; } }
+  function fmt(sec) { sec = Math.max(0, sec); return Math.floor(sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60); }
+  function drawClock() {
+    var c = document.getElementById("clock");
+    if (!c || !run || !run.limit) return;
+    var left = Math.ceil((run.deadline - Date.now()) / 1000);
+    c.textContent = "⏱ " + fmt(left);
+    if (left <= 10) c.classList.add("low"); else c.classList.remove("low");
+  }
+  function startClock() {
+    stopClock();
+    if (!run.limit) return;
+    clockId = setInterval(function () {
+      if (!run) { stopClock(); return; }
+      if (Date.now() >= run.deadline) { stopClock(); showResult(true); return; }
+      drawClock();
+    }, 250);
+  }
   function beltsWon() { return BELTS.filter(function (b) { return (best[b.id] || 0) >= PASS; }).length; }
 
   /* ---------- Menu ---------- */
   function showMenu() {
-    cleanup(); run = null; app.innerHTML = "";
-    var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
+    cleanup(); stopClock(); run = null; app.innerHTML = "";
+    var input =el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
     input.addEventListener("input", function () { playerName = input.value.trim(); store("dfr-name", playerName); });
     app.appendChild(el("a", { class: "home", href: "index.html", text: "← Tous les défis" }));
     app.appendChild(el("header", { class: "top" }, [
@@ -250,6 +278,14 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
         el("p", { class: "muted", text: "20 questions par ceinture. Obtiens " + PASS + " sur " + TOTAL + " ou plus pour gagner ta ceinture !" })]),
       el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
     ]));
+    var choices = el("div", { class: "choices", role: "group", "aria-label": "Chronomètre" });
+    [[0, "Sans chrono"], [180, "3 minutes"], [120, "2 minutes"], [60, "1 minute"]].forEach(function (c) {
+      choices.appendChild(el("button", { class: "choice", type: "button", "aria-pressed": String(limit === c[0]), text: c[1], onclick: function () {
+        limit = c[0]; store("kdt-limit", String(limit));
+        Array.prototype.forEach.call(choices.children, function (x, i) { x.setAttribute("aria-pressed", String([0, 180, 120, 60][i] === limit)); });
+      } }));
+    });
+    app.appendChild(el("div", { class: "chrono" }, [el("span", { class: "label", text: "Chronomètre (facultatif)" }), choices]));
     var list = el("ul", { class: "belts" });
     BELTS.forEach(function (b) {
       var sc = best[b.id];
@@ -268,7 +304,8 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   /* ---------- Partie ---------- */
   function start(belt) {
     cleanup();
-    run = { belt: belt, items: makeItems(belt), i: 0, score: 0, input: "", locked: false, wrong: [], t0: Date.now() };
+    run = { belt: belt, items: makeItems(belt), i: 0, score: 0, done: 0, input: "", locked: false, wrong: [], t0: Date.now(), limit: limit, deadline: Date.now() + limit * 1000 };
+    startClock();
     showQuestion();
   }
 
@@ -280,8 +317,10 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
     app.appendChild(el("div", { class: "bar" }, [
       el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }),
       el("strong", { text: run.belt.name }),
+      run.limit ? el("span", { class: "clock", id: "clock", "aria-label": "Temps restant" }) : null,
       el("span", { class: "muted", text: "Question " + (run.i + 1) + " / " + run.items.length })
     ]));
+    drawClock();
     var pr = el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(run.items.length), "aria-valuenow": String(run.i) }, [el("i", {})]);
     pr.firstChild.style.width = (run.i / run.items.length * 100) + "%";
     app.appendChild(pr);
@@ -323,6 +362,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
     function validate() {
       if (run.input === "") return;
       var good = parseInt(run.input, 10) === item.ans;
+      run.done += 1;
       lock();
       ans.classList.add(good ? "right" : "wrong");
       if (good) {
@@ -357,14 +397,15 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   }
 
   /* ---------- Résultat ---------- */
-  function showResult() {
-    cleanup();
+  function showResult(timeUp) {
+    cleanup(); stopClock();
     var b = run.belt, s = run.score, n = run.items.length;
+    var skipped = timeUp ? run.items.slice(run.done) : [];
     var prev = best[b.id];
     if (prev === undefined || s > prev) { best[b.id] = s; store("kdt-best", JSON.stringify(best)); }
-    var secs = Math.round((Date.now() - run.t0) / 1000);
+    var secs = Math.min(Math.round((Date.now() - run.t0) / 1000), run.limit || 99999);
     var tps = Math.floor(secs / 60) + " min " + (secs % 60) + " s";
-    var msg = s >= PASS ? "Ceinture gagnée ! Bravo !" : s >= 15 ? "Très bien ! Encore un petit effort pour la ceinture." : s >= 10 ? "Bon travail, continue !" : "Continue de t’entraîner, tu vas y arriver !";
+    var msg = timeUp && s < PASS ? "Temps écoulé ! Essaie encore, tu peux y arriver !" : s >= PASS ? "Ceinture gagnée ! Bravo !" : s >= 15 ? "Très bien ! Encore un petit effort pour la ceinture." : s >= 10 ? "Bon travail, continue !" : "Continue de t’entraîner, tu vas y arriver !";
     app.innerHTML = "";
     app.appendChild(el("div", { class: "bar" }, [el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }), el("strong", { text: b.name })]));
     var belt = el("div", { class: "belt", "aria-hidden": "true", style: "width:200px;height:20px" });
@@ -379,8 +420,13 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
       run.wrong.forEach(function (w) { ul.appendChild(el("li", { text: w })); });
       box.appendChild(el("div", { class: "review" }, [el("h3", { text: "À revoir" }), ul]));
     }
+    if (skipped.length) {
+      var ul2 = el("ul");
+      skipped.forEach(function (it) { ul2.appendChild(el("li", { text: it.review })); });
+      box.appendChild(el("div", { class: "review" }, [el("h3", { text: "Pas eu le temps (" + skipped.length + ")" }), ul2]));
+    }
     var idx = BELTS.indexOf(b);
-    var row = el("div", { class: "row" }, [
+    var row =el("div", { class: "row" }, [
       el("button", { class: "primary", type: "button", text: "Rejouer (nouvelles questions)", onclick: function () { start(b); } })
     ]);
     if (s >= PASS && idx < BELTS.length - 1) row.appendChild(el("button", { class: "secondary", type: "button", text: "Ceinture suivante →", onclick: function () { start(BELTS[idx + 1]); } }));
