@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaté des tables</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Concept: un dojo sur papier quadrillé ; chaque ceinture est une page du cahier de maths. */
+:root {
+  --paper: #fbfaf4;
+  --page: #eef1f8;
+  --ink: #1f2a44;
+  --soft: #5b6682;
+  --line: #d3dcef;
+  --accent: #2b5fd9;
+  --accent-ink: #ffffff;
+  --ok: #1f8a4c;
+  --ok-bg: #dcf3e5;
+  --bad: #c2352f;
+  --bad-bg: #fbe0de;
+  --gold: #c88a00;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Andika", "Comic Sans MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+    --accent: #7aa2ff; --accent-ink: #0f1730; --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --gold: #ffc933;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+  --accent: #7aa2ff; --accent-ink: #0f1730; --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --gold: #ffc933;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2 { font-family: var(--font-display); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; }
+h2 { font-size: 1.6rem; font-weight: 800; }
+p { margin: 0; }
+.muted { color: var(--soft); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.home { display: inline-block; justify-self: start; text-decoration: none; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; }
+.home:hover { border-color: var(--accent); }
+header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.namebox { display: grid; gap: 4px; min-width: 0; }
+.namebox label { font-size: .85rem; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.namebox input { font: inherit; font-size: 1.15rem; padding: 10px 14px; min-height: 48px; width: 240px; max-width: 100%; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); }
+.total { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+
+.chrono { display: grid; gap: 8px; }
+.chrono .label { font-size: .85rem; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.chrono .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice { min-height: 48px; padding: 8px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); }
+.choice:hover { border-color: var(--accent); }
+.choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.clock { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; padding: 2px 12px; border-radius: 99px; border: 2px solid var(--accent); font-variant-numeric: tabular-nums; }
+.clock.low { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.belts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.beltcard { width: 100%; text-align: left; min-height: 150px; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.beltcard:hover { border-color: var(--accent); }
+.belt { height: 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .25); margin-bottom: 6px; }
+.beltcard .name { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.15; }
+.beltcard .sub { color: var(--soft); font-size: .95rem; }
+.beltcard .best { margin-top: auto; font-weight: 700; }
+.badge { display: inline-block; font-size: .85rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--ok-bg); color: var(--ok); border: 2px solid var(--ok); width: max-content; }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.back { background: none; border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; }
+.back:hover { border-color: var(--accent); }
+.progress { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+
+.sheet {
+  background-color: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 24px;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.kind { font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); margin-bottom: 6px; }
+.prompt { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 9vw, 3.4rem); line-height: 1.1; margin-bottom: 14px; }
+.story { font-weight: 700; font-size: clamp(1.15rem, 3.6vw, 1.45rem); line-height: 1.5; margin-bottom: 14px; }
+.ans {
+  min-height: 72px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 2.6rem;
+  background: var(--paper); border: 3px solid var(--accent); border-radius: 14px; margin-bottom: 14px; letter-spacing: .05em;
+}
+.ans.right { border-color: var(--ok); background: var(--ok-bg); }
+.ans.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.ans .ph { color: var(--soft); opacity: .6; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: 0 auto; }
+.key { min-height: 68px; font-size: 1.9rem; font-weight: 700; border-radius: 14px; background: var(--paper); border: 3px solid var(--accent); color: var(--ink); touch-action: manipulation; }
+.key:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.key:disabled { opacity: .4; cursor: default; }
+.key.go { background: var(--accent); color: var(--accent-ink); font-size: 1.2rem; }
+.key.del { font-size: 1.5rem; }
+.feedback { margin-top: 16px; padding: 12px 16px; border-radius: 12px; font-size: 1.15rem; border: 2px solid var(--line); background: var(--paper); }
+.feedback.ok { border-color: var(--ok); background: var(--ok-bg); }
+.feedback.ko { border-color: var(--bad); background: var(--bad-bg); }
+.feedback b { font-family: var(--font-display); font-size: 1.3rem; }
+.primary { margin-top: 14px; min-height: 56px; padding: 10px 28px; font-size: 1.25rem; font-weight: 700; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); }
+.secondary { margin-top: 14px; min-height: 56px; padding: 10px 22px; font-size: 1.1rem; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.result { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.result .big { font-family: var(--font-display); font-weight: 800; font-size: 4rem; line-height: 1; }
+.result .who { color: var(--soft); }
+.review { text-align: left; width: 100%; max-width: 460px; background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.review h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.15rem; }
+.review ul { margin: 0; padding-left: 20px; }
+@media (max-width: 480px) { .sheet { padding: 16px 14px 18px; } }
+@media (prefers-reduced-motion: reduce) { .progress > i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PASS = 18;   /* note minimale sur 20 pour gagner la ceinture */
+  var TOTAL = 20;
+  var N_PROBLEMS = 4;
+  var N_HOLES = 2;
+
+  var BELTS = [
+    { id: "blanche", name: "Ceinture blanche", tables: [1, 2], color: "#f3f1ea" },
+    { id: "jaune", name: "Ceinture jaune", tables: [1, 2, 5], color: "#f2c200" },
+    { id: "orange", name: "Ceinture orange", tables: [2, 5, 10], color: "#ee7d11" },
+    { id: "verte", name: "Ceinture verte", tables: [2, 3, 5, 10], color: "#2f9e44" },
+    { id: "bleue1", name: "Ceinture bleue 1", tables: [3, 4, 5], color: "#4c8df0" },
+    { id: "bleue2", name: "Ceinture bleue 2", tables: [3, 4, 6], color: "#1f56c4" },
+    { id: "marron1", name: "Ceinture marron 1", tables: [4, 6, 7], color: "#a9724a" },
+    { id: "marron2", name: "Ceinture marron 2", tables: [6, 7, 8], color: "#865330" },
+    { id: "marron3", name: "Ceinture marron 3", tables: [7, 8, 9], color: "#653a1f" },
+    { id: "noire", name: "Ceinture noire", tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], color: "#17181c" }
+  ];
+
+  var STORIES = [
+    "Il y a {k} équipes de {t} élèves. Combien d’élèves y a-t-il en tout ?",
+    "Léa achète {k} paquets de {t} autocollants. Combien d’autocollants a-t-elle en tout ?",
+    "Une boîte contient {t} crayons. Combien de crayons y a-t-il dans {k} boîtes ?",
+    "Au marché, un pain coûte {t} $. Combien coûtent {k} pains ?",
+    "Dans l’autobus, il y a {k} banquettes. Chaque banquette a {t} élèves. Combien d’élèves y a-t-il dans l’autobus ?",
+    "Mathis lit {t} pages par jour pendant {k} jours. Combien de pages lit-il en tout ?",
+    "{k} amis ont chacun {t} cartes de hockey. Combien de cartes ont-ils ensemble ?",
+    "Un jardinier plante {k} rangées de {t} tulipes. Combien de tulipes plante-t-il ?",
+    "Sur une tablette, il y a {k} piles de {t} livres. Combien de livres y a-t-il ?",
+    "Chaque sac contient {t} pommes. Samuel a {k} sacs. Combien de pommes a-t-il ?",
+    "Zoé fait {k} colliers avec {t} perles chacun. Combien de perles utilise-t-elle ?",
+    "Un paquet contient {t} gommes à effacer. Combien de gommes y a-t-il dans {k} paquets ?",
+    "À la bibliothèque, {k} élèves empruntent chacun {t} livres. Combien de livres sont empruntés ?",
+    "Chaque table de la classe a {t} chaises. Combien de chaises y a-t-il autour de {k} tables ?"
+  ];
+
+  /* ---------- Utilitaires ---------- */
+  function shuffle(a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
+  function store(k, val) {
+    try { if (val === undefined) { return window.localStorage.getItem(k); } window.localStorage.setItem(k, val); } catch (e) { return null; }
+    return null;
+  }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function tablesLabel(t) {
+    if (t.length > 3 && t[t.length - 1] - t[0] === t.length - 1) return "Tables de " + t[0] + " à " + t[t.length - 1];
+    if (t.length === 1) return "Table de " + t[0];
+    return "Tables de " + t.slice(0, -1).join(", ") + " et " + t[t.length - 1];
+  }
+
+  /* ---------- Fabrication des 20 questions ---------- */
+  function makeItems(belt) {
+    var T = belt.tables;
+    var used = {};
+    function key(a, b) { return Math.min(a, b) + "x" + Math.max(a, b); }
+    function candidates(filter) {
+      var out = [];
+      T.forEach(function (t) {
+        var lo = (t === 1 || t === 2 || t === 5 || t === 10) ? 0 : 1;
+        for (var k = lo; k <= 10; k++) { if (filter(t, k)) out.push([t, k]); }
+      });
+      return shuffle(out);
+    }
+    function take(n, filter) {
+      var c = candidates(filter), res = [], i;
+      for (i = 0; i < c.length && res.length < n; i++) {
+        var kk = key(c[i][0], c[i][1]);
+        if (!used[kk]) { used[kk] = 1; res.push(c[i]); }
+      }
+      for (i = 0; i < c.length && res.length < n; i++) { if (res.indexOf(c[i]) < 0) res.push(c[i]); }
+      return res;
+    }
+    var items = [];
+    var stories = shuffle(STORIES);
+    take(N_PROBLEMS, function (t, k) { return t >= 2 && k >= 2; }).forEach(function (p, i) {
+      var t = p[0], k = p[1];
+      items.push({ kind: "probleme", t: t, k: k, story: stories[i].replace("{t}", t).replace("{k}", k).replace("{t}", t).replace("{k}", k),
+        ans: t * k, review: "Problème : " + t + " × " + k + " = " + (t * k) });
+    });
+    take(N_HOLES, function (t, k) { return t >= 2 && k >= 1; }).forEach(function (p) {
+      var t = p[0], k = p[1], prod = t * k;
+      var left = Math.random() < 0.5;
+      items.push({ kind: "trou", t: t, k: k, text: left ? t + " × ? = " + prod : "? × " + t + " = " + prod,
+        ans: k, review: t + " × " + k + " = " + prod });
+    });
+    take(TOTAL - N_PROBLEMS - N_HOLES, function () { return true; }).forEach(function (p) {
+      var a = p[0], b = p[1];
+      if (Math.random() < 0.5) { var x = a; a = b; b = x; }
+      items.push({ kind: "calcul", a: a, b: b, text: a + " × " + b + " = ?", ans: a * b, review: a + " × " + b + " = " + (a * b) });
+    });
+    return shuffle(items);
+  }
+
+  /* ---------- État ---------- */
+  var best = {};
+  try { best = JSON.parse(store("kdt-best") || "{}") || {}; } catch (e) { best = {}; }
+  var playerName = store("dfr-name") || "";
+  var app = document.getElementById("app");
+  var run = null, keyHandler = null, timer = null, clockId = null;
+  var limit = parseInt(store("kdt-limit") || "0", 10) || 0;   /* durée du chrono en secondes, 0 = sans chrono */
+  if ([0, 60, 120, 180].indexOf(limit) < 0) limit = 0;
+
+  function cleanup() {
+    if (keyHandler) { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+  function stopClock() { if (clockId) { clearInterval(clockId); clockId = null; } }
+  function fmt(sec) { sec = Math.max(0, sec); return Math.floor(sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60); }
+  function drawClock() {
+    var c = document.getElementById("clock");
+    if (!c || !run || !run.limit) return;
+    var left = Math.ceil((run.deadline - Date.now()) / 1000);
+    c.textContent = "⏱ " + fmt(left);
+    if (left <= 10) c.classList.add("low"); else c.classList.remove("low");
+  }
+  function startClock() {
+    stopClock();
+    if (!run.limit) return;
+    clockId = setInterval(function () {
+      if (!run) { stopClock(); return; }
+      if (Date.now() >= run.deadline) { stopClock(); showResult(true); return; }
+      drawClock();
+    }, 250);
+  }
+  function beltsWon() { return BELTS.filter(function (b) { return (best[b.id] || 0) >= PASS; }).length; }
+
+  /* ---------- Menu ---------- */
+  function showMenu() {
+    cleanup(); stopClock(); run = null; app.innerHTML = "";
+    var input =el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
+    input.addEventListener("input", function () { playerName = input.value.trim(); store("dfr-name", playerName); });
+    app.appendChild(el("a", { class: "home", href: "index.html", text: "← Tous les défis" }));
+    app.appendChild(el("header", { class: "top" }, [
+      el("div", {}, [el("h1", { text: "Karaté des tables" }),
+        el("p", { class: "muted", text: "20 questions par ceinture. Obtiens " + PASS + " sur " + TOTAL + " ou plus pour gagner ta ceinture !" })]),
+      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+    ]));
+    var choices = el("div", { class: "choices", role: "group", "aria-label": "Chronomètre" });
+    [[0, "Sans chrono"], [180, "3 minutes"], [120, "2 minutes"], [60, "1 minute"]].forEach(function (c) {
+      choices.appendChild(el("button", { class: "choice", type: "button", "aria-pressed": String(limit === c[0]), text: c[1], onclick: function () {
+        limit = c[0]; store("kdt-limit", String(limit));
+        Array.prototype.forEach.call(choices.children, function (x, i) { x.setAttribute("aria-pressed", String([0, 180, 120, 60][i] === limit)); });
+      } }));
+    });
+    app.appendChild(el("div", { class: "chrono" }, [el("span", { class: "label", text: "Chronomètre (facultatif)" }), choices]));
+    var list = el("ul", { class: "belts" });
+    BELTS.forEach(function (b) {
+      var sc = best[b.id];
+      var belt = el("div", { class: "belt", "aria-hidden": "true" });
+      belt.style.background = b.color;
+      var kids = [belt, el("span", { class: "name", text: b.name }), el("span", { class: "sub", text: tablesLabel(b.tables) })];
+      if (sc !== undefined) kids.push(el("span", { class: "best", text: "Meilleure note : " + sc + " / " + TOTAL }));
+      else kids.push(el("span", { class: "best muted", text: "Pas encore essayée" }));
+      if (sc >= PASS) kids.push(el("span", { class: "badge", text: "Ceinture gagnée" }));
+      list.appendChild(el("li", {}, [el("button", { class: "beltcard", type: "button", onclick: function () { start(b); } }, kids)]));
+    });
+    app.appendChild(list);
+    app.appendChild(el("p", { class: "total", text: "Mes ceintures : " + beltsWon() + " / " + BELTS.length }));
+  }
+
+  /* ---------- Partie ---------- */
+  function start(belt) {
+    cleanup();
+    run = { belt: belt, items: makeItems(belt), i: 0, score: 0, done: 0, input: "", locked: false, wrong: [], t0: Date.now(), limit: limit, deadline: Date.now() + limit * 1000 };
+    startClock();
+    showQuestion();
+  }
+
+  function showQuestion() {
+    cleanup();
+    var item = run.items[run.i];
+    run.input = ""; run.locked = false;
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [
+      el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }),
+      el("strong", { text: run.belt.name }),
+      run.limit ? el("span", { class: "clock", id: "clock", "aria-label": "Temps restant" }) : null,
+      el("span", { class: "muted", text: "Question " + (run.i + 1) + " / " + run.items.length })
+    ]));
+    drawClock();
+    var pr = el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(run.items.length), "aria-valuenow": String(run.i) }, [el("i", {})]);
+    pr.firstChild.style.width = (run.i / run.items.length * 100) + "%";
+    app.appendChild(pr);
+
+    var sheet = el("div", { class: "sheet" });
+    if (item.kind === "probleme") {
+      sheet.appendChild(el("div", { class: "kind", text: "Problème" }));
+      sheet.appendChild(el("p", { class: "story", text: item.story }));
+    } else {
+      sheet.appendChild(el("div", { class: "kind", text: item.kind === "trou" ? "Trouve le nombre manquant" : "Calcul" }));
+      sheet.appendChild(el("p", { class: "prompt", text: item.text }));
+    }
+    var ans = el("div", { class: "ans", "aria-live": "polite" });
+    sheet.appendChild(ans);
+    var pad = el("div", { class: "pad" });
+    var keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "del", "0", "go"];
+    var btns = keys.map(function (k) {
+      var b = el("button", { class: "key" + (k === "go" ? " go" : k === "del" ? " del" : ""), type: "button", "data-k": k,
+        text: k === "del" ? "⌫" : k === "go" ? "Valider" : k, "aria-label": k === "del" ? "Effacer" : k === "go" ? "Valider" : k });
+      b.addEventListener("click", function () { press(k); });
+      pad.appendChild(b);
+      return b;
+    });
+    sheet.appendChild(pad);
+    var fb = el("div", { "aria-live": "polite" });
+    sheet.appendChild(fb);
+    app.appendChild(sheet);
+
+    function draw() {
+      ans.textContent = "";
+      if (run.input === "") ans.appendChild(el("span", { class: "ph", text: "?" }));
+      else ans.textContent = run.input;
+    }
+    function lock() { run.locked = true; btns.forEach(function (b) { b.disabled = true; }); }
+    function next() {
+      run.i += 1;
+      if (run.i >= run.items.length) showResult(); else showQuestion();
+    }
+    function validate() {
+      if (run.input === "") return;
+      var good = parseInt(run.input, 10) === item.ans;
+      run.done += 1;
+      lock();
+      ans.classList.add(good ? "right" : "wrong");
+      if (good) {
+        run.score += 1;
+        fb.appendChild(el("div", { class: "feedback ok" }, [el("b", { text: "Bravo !" })]));
+        timer = setTimeout(next, 750);
+      } else {
+        run.wrong.push(item.review);
+        fb.appendChild(el("div", { class: "feedback ko" }, [el("b", { text: "Pas tout à fait. " }), document.createTextNode("La bonne réponse est " + item.ans + ".")]));
+        var nb = el("button", { class: "primary", type: "button", text: run.i === run.items.length - 1 ? "Voir ma note" : "Suivant →", onclick: next });
+        fb.appendChild(nb);
+        nb.focus();
+      }
+    }
+    function press(k) {
+      if (run.locked) return;
+      if (k === "del") run.input = run.input.slice(0, -1);
+      else if (k === "go") { validate(); return; }
+      else if (run.input.length < 3) run.input += k;
+      draw();
+    }
+    keyHandler = function (e) {
+      if (e.key >= "0" && e.key <= "9" && e.key.length === 1) { if (!run.locked) { press(e.key); } }
+      else if (e.key === "Backspace") { if (!run.locked) press("del"); }
+      else if (e.key === "Enter") {
+        if (!run.locked) validate();
+        else { var b = fb.querySelector(".primary"); if (b) b.click(); }
+      }
+    };
+    document.addEventListener("keydown", keyHandler);
+    draw();
+  }
+
+  /* ---------- Résultat ---------- */
+  function showResult(timeUp) {
+    cleanup(); stopClock();
+    var b = run.belt, s = run.score, n = run.items.length;
+    var skipped = timeUp ? run.items.slice(run.done) : [];
+    var prev = best[b.id];
+    if (prev === undefined || s > prev) { best[b.id] = s; store("kdt-best", JSON.stringify(best)); }
+    var secs = Math.min(Math.round((Date.now() - run.t0) / 1000), run.limit || 99999);
+    var tps = Math.floor(secs / 60) + " min " + (secs % 60) + " s";
+    var msg = timeUp && s < PASS ? "Temps écoulé ! Essaie encore, tu peux y arriver !" : s >= PASS ? "Ceinture gagnée ! Bravo !" : s >= 15 ? "Très bien ! Encore un petit effort pour la ceinture." : s >= 10 ? "Bon travail, continue !" : "Continue de t’entraîner, tu vas y arriver !";
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }), el("strong", { text: b.name })]));
+    var belt = el("div", { class: "belt", "aria-hidden": "true", style: "width:200px;height:20px" });
+    belt.style.background = b.color;
+    var box = el("div", { class: "sheet result" }, [
+      el("h2", { text: msg }), belt,
+      el("div", { class: "big", text: s + " / " + n }),
+      el("p", { class: "who", text: (playerName ? playerName + " · " : "") + b.name + " · " + tps })
+    ]);
+    if (run.wrong.length) {
+      var ul = el("ul");
+      run.wrong.forEach(function (w) { ul.appendChild(el("li", { text: w })); });
+      box.appendChild(el("div", { class: "review" }, [el("h3", { text: "À revoir" }), ul]));
+    }
+    if (skipped.length) {
+      var ul2 = el("ul");
+      skipped.forEach(function (it) { ul2.appendChild(el("li", { text: it.review })); });
+      box.appendChild(el("div", { class: "review" }, [el("h3", { text: "Pas eu le temps (" + skipped.length + ")" }), ul2]));
+    }
+    var idx = BELTS.indexOf(b);
+    var row =el("div", { class: "row" }, [
+      el("button", { class: "primary", type: "button", text: "Rejouer (nouvelles questions)", onclick: function () { start(b); } })
+    ]);
+    if (s >= PASS && idx < BELTS.length - 1) row.appendChild(el("button", { class: "secondary", type: "button", text: "Ceinture suivante →", onclick: function () { start(BELTS[idx + 1]); } }));
+    row.appendChild(el("button", { class: "secondary", type: "button", text: "Choisir une ceinture", onclick: showMenu }));
+    box.appendChild(row);
+    app.appendChild(box);
+  }
+
+  globalThis.__KDT = { BELTS: BELTS, makeItems: makeItems, TOTAL: TOTAL };
+  showMenu();
+})();
+</script>
+</body>
+</html>
