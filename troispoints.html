@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les 3 petits points… Et si on allait plus loin…</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+
+/* Concept: un cahier Seyès (lignes bleues, marge rouge) ; chaque jeu est une page du cahier. */
+:root {
+  --paper: #fbfaf4;
+  --page: #eef1f8;
+  --ink: #1f2a44;
+  --soft: #5b6682;
+  --line: #cfd9ee;
+  --margin: #d9534f;
+  --accent: #2b5fd9;
+  --accent-ink: #ffffff;
+  --ok: #1f8a4c;
+  --ok-bg: #dcf3e5;
+  --bad: #c2352f;
+  --bad-bg: #fbe0de;
+  --star: #e8a400;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Andika", "Comic Sans MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+    --margin: #ef7b76; --accent: #7aa2ff; --accent-ink: #0f1730;
+    --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --star: #ffc933;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+  --margin: #ef7b76; --accent: #7aa2ff; --accent-ink: #0f1730;
+  --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --star: #ffc933;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2 { font-family: var(--font-display); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; }
+h2 { font-size: 1.6rem; font-weight: 800; }
+p { margin: 0; }
+.muted { color: var(--soft); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.homelink { justify-self: start; text-decoration: none; color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; display: inline-block; }
+.homelink:hover { border-color: var(--accent); }
+header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.namebox { display: grid; gap: 4px; min-width: 0; }
+.namebox label { font-size: .85rem; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.namebox input {
+  font: inherit; font-size: 1.15rem; padding: 10px 14px; min-height: 48px; width: 240px; max-width: 100%;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink);
+}
+.total { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+.total .star { color: var(--star); }
+
+.sheet {
+  position: relative; background-color: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);
+  padding: 24px 24px 24px 56px;
+}
+.sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 36px; border-left: 2px solid var(--margin); opacity: .8; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.level {
+  width: 100%; text-align: left; min-height: 120px; background: var(--paper); border: 2px solid var(--line);
+  border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start;
+}
+.level:hover { border-color: var(--accent); }
+.level .name { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1.15; }
+.level .sub { color: var(--soft); font-size: .95rem; }
+.level .stars { font-size: 1.4rem; letter-spacing: 3px; color: var(--line); margin-top: auto; }
+.level .stars .on { color: var(--star); }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.back { background: none; border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; }
+.back:hover { border-color: var(--accent); }
+.progress { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.prompt { font-size: clamp(1.4rem, 4.5vw, 1.9rem); margin-bottom: 18px; line-height: 1.5; font-weight: 700; }
+.blank { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--ink); text-align: center; color: var(--accent); }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.opt {
+  min-height: 64px; font-size: 1.45rem; font-weight: 700; padding: 10px 14px; border-radius: 12px;
+  background: var(--paper); border: 3px solid var(--accent); color: var(--ink);
+}
+.opt:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.opt.dim { opacity: .45; border-color: var(--line); }
+.feedback { margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-size: 1.1rem; background: var(--paper); border: 2px solid var(--line); }
+.feedback.ok { border-color: var(--ok); background: var(--ok-bg); }
+.feedback.ko { border-color: var(--bad); background: var(--bad-bg); }
+.feedback b { font-family: var(--font-display); font-size: 1.25rem; }
+.primary {
+  margin-top: 16px; min-height: 56px; padding: 10px 28px; font-size: 1.25rem; font-weight: 700; border: 0; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink);
+}
+.primary:disabled { opacity: .45; cursor: default; }
+.secondary { margin-top: 16px; min-height: 56px; padding: 10px 22px; font-size: 1.1rem; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; min-height: 64px; }
+.zone { margin-bottom: 18px; padding: 10px; border-radius: 12px; border: 2px dashed var(--line); background: var(--paper); min-height: 84px; }
+.zone .label { font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); margin-bottom: 6px; }
+.tile { min-height: 52px; padding: 8px 16px; font-size: 1.3rem; font-weight: 700; border-radius: 10px; border: 2px solid var(--accent); background: var(--paper); }
+.tile:hover { background: var(--accent); color: var(--accent-ink); }
+
+.result { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.result .big { font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1; }
+.result .stars { font-size: 3rem; letter-spacing: 6px; color: var(--line); }
+.result .stars .on { color: var(--star); }
+.result .who { color: var(--soft); }
+@media (max-width: 480px) { .sheet { padding: 18px 16px 18px 46px; } .sheet::before { left: 30px; } }
+@media (prefers-reduced-motion: reduce) { .progress > i { transition: none; } }
+
+/* ---- ajouts pour « Les 3 petits points… » ---- */
+.tagline { margin: 2px 0 0; color: var(--soft); font-weight: 700; }
+.new { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--star); color: #3a2a00; font-size: .8rem; font-weight: 800; vertical-align: middle; }
+.footnote { margin-top: 14px; color: var(--soft); text-align: center; }
+.clues { margin: 0 0 16px; padding-left: 1.4em; display: grid; gap: 6px; font-size: 1.1rem; }
+.numdisp { font-family: var(--font-display); font-weight: 800; font-size: 3.2rem; min-width: 5ch; text-align: center; padding: 4px 18px; margin: 0 auto 12px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); width: max-content; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 320px; margin: 0 auto 12px; }
+.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 12px 0; }
+.key { min-height: 52px; font-size: 1.3rem; font-weight: 700; border-radius: 10px; border: 2px solid var(--accent); background: var(--paper); padding: 0; }
+.key:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.key:disabled { opacity: .45; }
+.hint { margin: 0 0 10px; color: var(--soft); min-height: 1.4em; }
+.text { font-size: 1.25rem; line-height: 2.1; margin: 0 0 14px; }
+.tok { font: inherit; border: 0; border-bottom: 2px dotted transparent; background: transparent; padding: 2px 3px; margin: 0; border-radius: 6px; color: inherit; min-height: 40px; }
+.tok:hover:not(:disabled) { background: var(--ok-bg); }
+.tok.sel { background: var(--accent); color: var(--accent-ink); }
+.tok.ok { background: var(--ok-bg); border-bottom: 3px solid var(--ok); }
+.tok.miss { border-bottom: 3px solid var(--bad, #c2352f); text-decoration: underline wavy; }
+.tok.fp { text-decoration: line-through; }
+.fixes { margin: 0 0 12px; padding-left: 1.2em; }
+.suspects { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.sus { border: 2px solid var(--line); border-radius: 12px; padding: 10px; background: var(--paper); display: grid; gap: 6px; align-content: start; }
+.sus h3 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; }
+.sus p { margin: 0; font-size: 1rem; }
+.sus.out { opacity: .4; }
+.sus.out h3 { text-decoration: line-through; }
+.sus.cul { border-color: var(--ok); background: var(--ok-bg); opacity: 1; }
+.sus .mini { min-height: 44px; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); padding: 4px 8px; }
+.sus .mini.acc { border-color: var(--accent); font-weight: 700; }
+.sus .mini:disabled { opacity: .5; }
+.cw { display: inline-flex; gap: 4px; margin: 0 14px 12px 0; }
+.cc { width: 38px; text-align: center; }
+.cc .top { font-size: .95rem; color: var(--soft); height: 1.4em; }
+.cc .bx { width: 100%; height: 46px; border: 3px solid var(--ink); border-radius: 8px; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--paper); padding: 0; color: inherit; }
+.cc .bx.act { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ok-bg); }
+.cc .bx.good { background: var(--ok-bg); border-color: var(--ok); }
+.cc .bx.bad { border-style: dashed; }
+.alpha { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; font-size: .85rem; text-align: center; margin: 4px 0 16px; }
+.alpha div { border: 1px solid var(--line); border-radius: 6px; padding: 2px 0; background: var(--paper); }
+.alpha b { display: block; font-size: .9rem; }
+.alpha span { display: block; color: var(--accent); font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     COMMENT AJOUTER UNE ACTIVITÉ
+     1) Écrire une fonction qui fabrique les questions : makeXxx() renvoie
+        un objet { type: "xxx", ... }.
+     2) Écrire la fonction d'affichage showXxx(item) et l'inscrire dans RENDER.
+        À la fin de la question, elle appelle finish(fb, crédit, message)
+        avec un crédit entre 0 et 1.
+     3) Ajouter une ligne dans ACTS (id, name, sub, added = date "AAAA-MM-JJ",
+        n = nombre de questions, build). L'étiquette « Nouveau » s'affiche
+        pendant 14 jours à partir de la date added.
+     ===================================================================== */
+
+  var ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  /* ---------- Utilitaires ---------- */
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
+  function store(k, val) {
+    try { if (val === undefined) { return window.localStorage.getItem(k); } window.localStorage.setItem(k, val); } catch (e) { return null; }
+    return null;
+  }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function starsFor(score, n) { var p = score / n; return p >= 0.9 ? 3 : p >= 0.7 ? 2 : p >= 0.5 ? 1 : 0; }
+  function starRow(count) {
+    var s = el("div", { class: "stars", "aria-label": count + " étoile" + (count > 1 ? "s" : "") + " sur 3" });
+    for (var i = 0; i < 3; i++) s.appendChild(el("span", { class: i < count ? "on" : "", text: "★" }));
+    return s;
+  }
+  function fmt(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+  function pick(a) { return a[rnd(a.length)]; }
+
+  /* =====================================================================
+     1. NOMBRE MYSTÈRE
+     ===================================================================== */
+  function cl(k, t, f) { return { k: k, t: t, f: f }; }
+  function digitSum(x) { return Math.floor(x / 10) + (x % 10); }
+
+  function makeNombre() {
+    for (var tries = 0; tries < 1000; tries++) {
+      var N = 12 + rnd(88), T = Math.floor(N / 10), U = N % 10;
+      var lo = N - (2 + rnd(14)), hi = N + (2 + rnd(14)), S = digitSum(N);
+      var C = [
+        cl("r", "Il est plus grand que " + lo + ".", function (x) { return x > lo; }),
+        cl("r", "Il est plus petit que " + hi + ".", function (x) { return x < hi; }),
+        cl("s", "La somme de ses chiffres est " + S + ".", function (x) { return digitSum(x) === S; }),
+        cl("d", "Son chiffre des dizaines est " + T + ".", function (x) { return Math.floor(x / 10) === T; }),
+        cl("u", "Son chiffre des unités est " + U + ".", function (x) { return x % 10 === U; }),
+        cl("p", N % 2 === 0 ? "Il est pair." : "Il est impair.", function (x) { return (x % 2 === 0) === (N % 2 === 0); })
+      ];
+      if (T < U) C.push(cl("c", "Son chiffre des dizaines est plus petit que son chiffre des unités.", function (x) { return Math.floor(x / 10) < x % 10; }));
+      else if (T > U) C.push(cl("c", "Son chiffre des dizaines est plus grand que son chiffre des unités.", function (x) { return Math.floor(x / 10) > x % 10; }));
+      else C.push(cl("c", "Ses deux chiffres sont pareils.", function (x) { return Math.floor(x / 10) === x % 10; }));
+      for (var k = 2; k <= 9; k++) {
+        (function (kk) {
+          if (N % kk === 0) C.push(cl("t", "Il est dans la table de " + kk + ".", function (x) { return x % kk === 0; }));
+          else C.push(cl("t", "Il n’est pas dans la table de " + kk + ".", function (x) { return x % kk !== 0; }));
+        })(k);
+      }
+      var dom = [], i;
+      for (i = 10; i <= 99; i++) dom.push(i);
+      var chosen = [], used = {};
+      shuffle(C).forEach(function (c) {
+        if (dom.length === 1 || chosen.length >= 5) return;
+        if ((c.k === "d" && used.u) || (c.k === "u" && used.d)) return;
+        if ((c.k === "r" || c.k === "t") && (used[c.k] || 0) >= 2) return;
+        if (c.k !== "r" && c.k !== "t" && used[c.k]) return;
+        var nd = dom.filter(c.f);
+        if (nd.length === dom.length) return;
+        dom = nd; chosen.push(c); used[c.k] = (used[c.k] || 0) + 1;
+      });
+      if (dom.length === 1 && dom[0] === N && chosen.length >= 3 && chosen.length <= 5) {
+        return { type: "nombre", n: N, clues: chosen.map(function (c) { return c.t; }), fs: chosen.map(function (c) { return c.f; }) };
+      }
+    }
+    return { type: "nombre", n: 42, clues: ["Il est dans la table de 7.", "Il est pair.", "Son chiffre des dizaines est 4."], fs: [] };
+  }
+
+  function showNombre(item) {
+    var val = "", tries = 0, done = false;
+    var fb = el("div", { "aria-live": "polite" });
+    var disp = el("div", { class: "numdisp", text: "?" });
+    var msg = el("p", { class: "hint" });
+    var pad = el("div", { class: "pad" });
+    var clues = el("ol", { class: "clues" });
+    item.clues.forEach(function (c) { clues.appendChild(el("li", { text: c })); });
+    function draw() { disp.textContent = val === "" ? "?" : val; }
+    var btns = [];
+    "1234567890".slice(0, 9).split("").concat(["⌫", "0", "✓"]).forEach(function (k) {
+      var b = el("button", { class: "key", type: "button", text: k, "aria-label": k === "⌫" ? "Effacer" : k === "✓" ? "Valider" : k, onclick: function () {
+        if (done) return;
+        if (k === "⌫") { val = val.slice(0, -1); draw(); return; }
+        if (k !== "✓") { if (val.length < 2) val += k; draw(); return; }
+        if (val === "") return;
+        var g = parseInt(val, 10);
+        if (g === item.n) {
+          done = true; btns.forEach(function (x) { x.disabled = true; });
+          var cr = tries === 0 ? 1 : 0.5;
+          finish(fb, cr, "Le nombre mystère est bien " + item.n + ".");
+        } else {
+          tries += 1;
+          if (tries >= 2) {
+            done = true; btns.forEach(function (x) { x.disabled = true; });
+            disp.textContent = String(item.n);
+            finish(fb, 0, "Le nombre mystère était " + item.n + ".");
+          } else {
+            msg.textContent = "Ce n’est pas " + g + ". Relis bien tous les indices !";
+            val = ""; draw();
+          }
+        }
+      } });
+      btns.push(b); pad.appendChild(b);
+    });
+    frame([el("p", { class: "prompt", text: "Quel est le nombre mystère ?" }), clues, disp, msg, pad, fb]);
+  }
+
+  /* =====================================================================
+     2. DÉTECTIVE DES FAUTES
+     ===================================================================== */
+  var FAUTES = [
+    "Les enfants {est|sont} très contents. Ils vont {a|à} la piscine avec leur grand-mère. Léa a mis son maillot et {beaucoups|beaucoup} de crème solaire.",
+    "Hier soir, mon frère {et|est} rentré très tard. Il avait faim et il a mangé trois {bananne|banane}. Ensuite il {c’est|s’est} brossé les dents.",
+    "Les {oiseau|oiseaux} chantent dans le grand arbre du jardin. Mes parents {on|ont} installé une {clotûre|clôture} autour de la maison.",
+    "Hier, nous {allons|allions} au parc quand la pluie a commencé. Papa {avais|avait} oublié le parapluie et nous sommes {rentré|rentrés} en courant.",
+    "Ma voisine a un chien très gentil. Chaque matin, elle {vas|va} le promener au parc. Les {voiture|voitures} s’arrêtent pour laisser {passé|passer} le chien.",
+    "Les élèves {prend|prennent} leur cahier. Ensuite, {ses|ces} garçons {écoute|écoutent} la consigne de la maîtresse.",
+    "Samedi, nous avons visité le {muzée|musée}. Le guide {et|est} très gentil et il {parlai|parlait} lentement pour que tout le monde comprenne.",
+    "{Sa|Ça} sent bon dans la cuisine ! Maman prépare des {gâteau|gâteaux} et papa met la {tables|table} pour le souper.",
+    "Les {chat|chats} dorment sur le canapé. Ils {on|ont} chaud près du {radiateure|radiateur} et personne ne les dérange.",
+    "Le {chevaux|cheval} galope dans le pré. Les fermiers le {regarde|regardent} et {son|sont} très fiers de lui."
+  ];
+
+  function makeFautes() {
+    var txt = pick(FAUTES), toks = [], nerr = 0;
+    txt.split(" ").forEach(function (w) {
+      var m = /^\{([^|]*)\|([^}]*)\}(.*)$/.exec(w);
+      if (m) { toks.push({ t: m[1] + m[3], err: true, fix: m[2] + m[3] }); nerr += 1; }
+      else toks.push({ t: w, err: false });
+    });
+    return { type: "fautes", toks: toks, nerr: nerr };
+  }
+
+  function showFautes(item) {
+    var fb = el("div", { "aria-live": "polite" });
+    var sel = item.toks.map(function () { return false; });
+    var done = false;
+    var p = el("p", { class: "text" });
+    var nodes = item.toks.map(function (t, i) {
+      var b = el("button", { class: "tok", type: "button", text: t.t, onclick: function () {
+        if (done) return; sel[i] = !sel[i]; b.classList.toggle("sel", sel[i]);
+      } });
+      p.appendChild(b); p.appendChild(document.createTextNode(" "));
+      return b;
+    });
+    var check = el("button", { class: "primary", type: "button", text: "Vérifier", onclick: function () {
+      if (done) return; done = true; check.hidden = true;
+      var found = 0, fp = 0, fixes = el("ul", { class: "fixes" });
+      item.toks.forEach(function (t, i) {
+        nodes[i].disabled = true; nodes[i].classList.remove("sel");
+        if (t.err && sel[i]) { found += 1; nodes[i].classList.add("ok"); }
+        else if (t.err) nodes[i].classList.add("miss");
+        else if (sel[i]) { fp += 1; nodes[i].classList.add("fp"); }
+        if (t.err) fixes.appendChild(el("li", { text: t.t.replace(/[.,!?]$/, "") + " → " + t.fix.replace(/[.,!?]$/, "") }));
+      });
+      var cr = Math.max(0, (found - fp) / item.nerr);
+      cr = Math.round(cr * 2) / 2;
+      var m = found + " faute" + (found > 1 ? "s" : "") + " trouvée" + (found > 1 ? "s" : "") + " sur " + item.nerr + (fp ? ", " + fp + " mot" + (fp > 1 ? "s" : "") + " bien écrit" + (fp > 1 ? "s" : "") + " choisi" + (fp > 1 ? "s" : "") : "") + ".";
+      finish(fb, cr, m, fixes);
+    } });
+    frame([
+      el("p", { class: "prompt", text: "Touche les mots mal écrits. Il y a " + item.nerr + " fautes dans ce texte." }),
+      p, check, fb
+    ]);
+  }
+
+  /* =====================================================================
+     3. L'ENQUÊTE
+     ===================================================================== */
+  var NAMES = ["Alex", "Camille", "Charlie", "Dominique", "Jade", "Louis", "Maxime", "Noa", "Sam", "Léa", "Théo", "Emma", "Zoé", "Hugo", "Inès", "Nathan"];
+  var ACCS = ["un chapeau", "une casquette", "un foulard", "une écharpe"];
+  var COATS = ["rouge", "bleu", "vert", "jaune", "noir"];
+  var OBJETS = [
+    "Les biscuits ont disparu de la cuisine !",
+    "Le ballon a disparu de la cour !",
+    "Le livre a disparu de la bibliothèque !",
+    "Les crayons ont disparu de la classe !",
+    "Le chapeau du magicien a disparu de la scène !"
+  ];
+
+  function makeEnquete() {
+    for (var tries = 0; tries < 500; tries++) {
+      var names = shuffle(NAMES).slice(0, 5);
+      var sus = names.map(function (n) { return { name: n, acc: pick(ACCS), coat: pick(COATS), gl: rnd(2) === 0 }; });
+      var ci = rnd(5), cul = sus[ci], C = [];
+      ACCS.forEach(function (a) {
+        if (a === cul.acc) C.push({ t: "La personne porte " + a + ".", f: function (s) { return s.acc === a; } });
+        else C.push({ t: "La personne ne porte pas " + a + ".", f: function (s) { return s.acc !== a; } });
+      });
+      COATS.forEach(function (c) {
+        if (c === cul.coat) C.push({ t: "La personne a un manteau " + c + ".", f: function (s) { return s.coat === c; } });
+        else C.push({ t: "La personne n’a pas de manteau " + c + ".", f: function (s) { return s.coat !== c; } });
+      });
+      C.push(cul.gl ? { t: "La personne porte des lunettes.", f: function (s) { return s.gl; } }
+                    : { t: "La personne ne porte pas de lunettes.", f: function (s) { return !s.gl; } });
+      sus.forEach(function (s, i) {
+        if (i !== ci) C.push({ t: "Ce n’est pas " + s.name + ".", f: function (x) { return x.name !== s.name; } });
+      });
+      var left = sus.slice(), chosen = [];
+      shuffle(C).forEach(function (c) {
+        if (left.length === 1 || chosen.length >= 5) return;
+        var nl = left.filter(c.f);
+        if (nl.length === left.length) return;
+        left = nl; chosen.push(c);
+      });
+      if (left.length === 1 && left[0] === cul && chosen.length >= 3 && chosen.length <= 5) {
+        return { type: "enquete", obj: pick(OBJETS), sus: sus, ci: ci, clues: chosen.map(function (c) { return c.t; }), fs: chosen.map(function (c) { return c.f; }) };
+      }
+    }
+    return null;
+  }
+
+  function showEnquete(item) {
+    var fb = el("div", { "aria-live": "polite" });
+    var out = item.sus.map(function () { return false; });
+    var tries = 0, done = false;
+    var grid = el("div", { class: "suspects" });
+    var clues = el("ol", { class: "clues" });
+    item.clues.forEach(function (c) { clues.appendChild(el("li", { text: c })); });
+    var cards = [];
+    function describe(s) { return s.acc.charAt(0).toUpperCase() + s.acc.slice(1) + " · manteau " + s.coat + " · " + (s.gl ? "avec lunettes" : "sans lunettes"); }
+    item.sus.forEach(function (s, i) {
+      var barre = el("button", { class: "mini", type: "button", text: "Barrer", onclick: function () {
+        if (done) return; out[i] = !out[i]; card.classList.toggle("out", out[i]); barre.textContent = out[i] ? "Remettre" : "Barrer";
+      } });
+      var acc = el("button", { class: "mini acc", type: "button", text: "C’est la personne !", onclick: function () {
+        if (done) return;
+        if (i === item.ci) {
+          done = true; lock(); card.classList.add("cul"); card.classList.remove("out");
+          finish(fb, tries === 0 ? 1 : 0.5, s.name + " est bien la personne qu’on cherchait.");
+        } else {
+          tries += 1; out[i] = true; card.classList.add("out"); acc.disabled = true; barre.disabled = true;
+          if (tries >= 2) {
+            done = true; lock(); cards[item.ci].classList.remove("out"); cards[item.ci].classList.add("cul");
+            finish(fb, 0, "La personne cherchée était " + item.sus[item.ci].name + ".");
+          } else {
+            fb.innerHTML = "";
+            fb.appendChild(el("div", { class: "feedback ko" }, [el("b", { text: "Pas tout à fait. " }), document.createTextNode(s.name + " ne correspond pas à tous les indices. Réessaie !")]));
+          }
+        }
+      } });
+      var card = el("div", { class: "sus" }, [el("h3", { text: s.name }), el("p", { text: describe(s) }), barre, acc]);
+      card._b = [barre, acc];
+      cards.push(card); grid.appendChild(card);
+    });
+    function lock() { cards.forEach(function (c) { c._b.forEach(function (b) { b.disabled = true; }); }); }
+    frame([
+      el("p", { class: "prompt", text: item.obj + " Qui l’a pris ?" }),
+      el("p", { class: "hint", text: "Lis les indices des témoins. Barre les personnes qui ne correspondent pas." }),
+      clues, grid, fb
+    ]);
+  }
+
+  /* =====================================================================
+     4. MESSAGE CODÉ
+     ===================================================================== */
+  var MESSAGES = [
+    "LE TRESOR EST CACHE SOUS LE GRAND CHENE",
+    "RENDEZ VOUS A MIDI DEVANT LA BIBLIOTHEQUE",
+    "LE CHAT NOIR DORT SUR LE TOIT",
+    "LA CLE SECRETE EST DANS LA BOITE ROUGE",
+    "BRAVO TU AS DECOUVERT LE MESSAGE",
+    "LES ETOILES BRILLENT DANS LA NUIT",
+    "CHERCHE LE LIVRE AVEC LA COUVERTURE BLEUE",
+    "LA SOURIS A CACHE LE FROMAGE"
+  ];
+
+  function makeCode() {
+    var msg = pick(MESSAGES), kind = pick(["shift", "shift", "nombres", "miroir"]), k = 1 + rnd(5);
+    function enc(ch) {
+      var i = ALPHA.indexOf(ch);
+      if (kind === "shift") return ALPHA.charAt((i + k) % 26);
+      if (kind === "nombres") return String(i + 1);
+      return ALPHA.charAt(25 - i);
+    }
+    var table = ALPHA.split("").map(function (ch) { return [enc(ch), ch]; });
+    if (kind === "nombres") { /* déjà dans l’ordre des numéros */ }
+    else table.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    var rule = kind === "shift"
+      ? "Chaque lettre a été avancée de " + k + " rang" + (k > 1 ? "s" : "") + " dans l’alphabet (par exemple A devient " + ALPHA.charAt(k) + ")."
+      : kind === "nombres"
+        ? "Chaque lettre a été remplacée par son numéro dans l’alphabet (A = 1, B = 2…)."
+        : "L’alphabet est à l’envers : A devient Z, B devient Y, C devient X…";
+    var words = msg.split(" ").map(function (w) {
+      return w.split("").map(function (ch) { return { plain: ch, coded: enc(ch) }; });
+    });
+    return { type: "code", msg: msg, words: words, table: table, rule: rule, kind: kind };
+  }
+
+  function showCode(item) {
+    var cells = [], typed = [], act = 0, tries = 0, done = false;
+    var fb = el("div", { "aria-live": "polite" });
+    var msgp = el("p", { class: "hint" });
+    var area = el("div", {});
+    item.words.forEach(function (w) {
+      var g = el("span", { class: "cw" });
+      w.forEach(function (c) {
+        var idx = cells.length;
+        var bx = el("button", { class: "bx", type: "button", "aria-label": "Lettre à trouver", onclick: function () { if (!done) { act = idx; draw(); } } });
+        cells.push({ c: c, bx: bx }); typed.push("");
+        g.appendChild(el("span", { class: "cc" }, [el("div", { class: "top", text: c.coded }), bx]));
+      });
+      area.appendChild(g); area.appendChild(document.createTextNode(" "));
+    });
+    var key = el("div", { class: "alpha" });
+    item.table.forEach(function (p) { key.appendChild(el("div", {}, [el("b", { text: p[0] }), el("span", { text: p[1] })])); });
+    var keys = el("div", { class: "keys" });
+    var kb = [];
+    ALPHA.split("").concat(["⌫"]).forEach(function (L) {
+      var b = el("button", { class: "key", type: "button", text: L, "aria-label": L === "⌫" ? "Effacer" : L, onclick: function () {
+        if (done) return;
+        if (L === "⌫") { if (typed[act] === "" && act > 0) act -= 1; typed[act] = ""; }
+        else { typed[act] = L; if (act < cells.length - 1) act += 1; }
+        msgp.textContent = ""; draw();
+      } });
+      kb.push(b); keys.appendChild(b);
+    });
+    var check = el("button", { class: "primary", type: "button", text: "Vérifier", disabled: "disabled", onclick: function () {
+      if (done) return;
+      var bad = 0;
+      cells.forEach(function (x, i) { if (typed[i] !== x.c.plain) bad += 1; });
+      if (bad === 0) {
+        done = true; lock(); draw();
+        finish(fb, tries === 0 ? 1 : 0.5, "Message décodé : « " + item.msg.toLowerCase() + " ».");
+      } else {
+        tries += 1;
+        if (tries >= 2) {
+          done = true; lock();
+          cells.forEach(function (x, i) { typed[i] = x.c.plain; });
+          draw();
+          finish(fb, 0, "Le message était : « " + item.msg.toLowerCase() + " ».");
+        } else {
+          msgp.textContent = bad + " lettre" + (bad > 1 ? "s sont" : " est") + " à corriger. Vérifie avec le tableau !";
+          cells.forEach(function (x, i) { if (typed[i] !== x.c.plain) typed[i] = ""; });
+          act = 0; while (act < cells.length - 1 && typed[act] !== "") act += 1;
+          draw();
+        }
+      }
+    } });
+    function lock() { kb.forEach(function (b) { b.disabled = true; }); check.hidden = true; }
+    function draw() {
+      var full = true;
+      cells.forEach(function (x, i) {
+        x.bx.textContent = typed[i];
+        x.bx.className = "bx" + (i === act && !done ? " act" : "") + (done && typed[i] === x.c.plain ? " good" : "");
+        if (typed[i] === "") full = false;
+      });
+      if (full) check.removeAttribute("disabled"); else check.setAttribute("disabled", "disabled");
+    }
+    draw();
+    frame([
+      el("p", { class: "prompt", text: "Décode ce message secret." }),
+      el("p", { class: "hint", text: item.rule + " Dans le tableau, la lettre du haut est codée et celle du bas est la vraie lettre." }),
+      key, area, msgp, keys, check, fb
+    ]);
+  }
+
+  /* =====================================================================
+     LISTE DES ACTIVITÉS  (ajouter les nouvelles ici)
+     ===================================================================== */
+  var RENDER = { nombre: showNombre, fautes: showFautes, enquete: showEnquete, code: showCode };
+
+  function many(make, n) { var r = []; for (var i = 0; i < n; i++) r.push(make()); return r; }
+
+  var ACTS = [
+    { id: "nombre", name: "Nombre mystère", sub: "Trouve le nombre grâce aux indices", added: "2026-12-09", n: 5, build: function (n) { return many(makeNombre, n); } },
+    { id: "fautes", name: "Détective des fautes", sub: "Repère les mots mal écrits", added: "2026-12-09", n: 5, build: function (n) { return many(makeFautes, n); } },
+    { id: "enquete", name: "L’enquête", sub: "Qui a pris l’objet ?", added: "2026-12-09", n: 4, build: function (n) { return many(makeEnquete, n); } },
+    { id: "code", name: "Message codé", sub: "Décode le message secret", added: "2026-12-09", n: 4, build: function (n) { return many(makeCode, n); } }
+  ];
+  var MIX = { id: "mix", name: "Défi surprise", sub: "Un peu de tout, mélangé", added: "2026-12-09", n: 4, build: function (n) {
+    var a = shuffle(ACTS), r = [];
+    for (var i = 0; i < n; i++) r.push(a[i % a.length].build(1)[0]);
+    return shuffle(r);
+  } };
+
+  function isNew(a) {
+    var t = Date.parse(a.added + "T12:00:00");
+    return !isNaN(t) && (Date.now() - t) < 14 * 86400000 && (Date.now() - t) > -86400000;
+  }
+
+  /* ---------- État ---------- */
+  var best = {};
+  try { best = JSON.parse(store("pp-best") || "{}") || {}; } catch (e) { best = {}; }
+  var playerName = store("pp-name") || store("reg-name") || store("dfr-name") || "";
+  var app = document.getElementById("app");
+  var run = null;
+
+  function allActs() { return ACTS.concat([MIX]); }
+  function totalStars() { return allActs().reduce(function (s, a) { return s + (best[a.id] || 0); }, 0); }
+
+  /* ---------- Menu ---------- */
+  function showMenu() {
+    run = null;
+    app.innerHTML = "";
+    var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
+    input.addEventListener("input", function () { playerName = input.value.trim(); store("pp-name", playerName); });
+    var head = el("header", { class: "top" }, [
+      el("div", {}, [el("h1", { text: "Les 3 petits points…" }), el("p", { class: "tagline", text: "Et si on allait plus loin…" })]),
+      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+    ]);
+    var list = el("ul", { class: "levels" });
+    allActs().forEach(function (a) {
+      var nameKids = [document.createTextNode(a.name)];
+      if (isNew(a) && a.id !== "mix") nameKids.push(el("span", { class: "new", text: "Nouveau" }));
+      var nm = el("span", { class: "name" }, nameKids);
+      var b = el("button", { class: "level", type: "button", onclick: function () { start(a); } }, [
+        nm, el("span", { class: "sub", text: a.sub }), starRow(best[a.id] || 0)
+      ]);
+      list.appendChild(el("li", {}, [b]));
+    });
+    var total = el("p", { class: "total" }, [document.createTextNode("Mes étoiles : "), el("span", { class: "star", text: "★ " }), document.createTextNode(totalStars() + " / " + allActs().length * 3)]);
+    app.appendChild(el("a", { class: "homelink", href: "index.html", text: "← Tous les défis" }));
+    app.appendChild(head);
+    app.appendChild(list);
+    app.appendChild(total);
+    app.appendChild(el("p", { class: "footnote", text: "De nouveaux défis arrivent régulièrement !" }));
+  }
+
+  function start(a) {
+    var qs = a.build(a.n).filter(function (q) { return q; });
+    run = { act: a, qs: qs, i: 0, score: 0 };
+    showQuestion();
+  }
+
+  /* ---------- Cadre commun ---------- */
+  function frame(inner) {
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [
+      el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }),
+      el("strong", { text: run.act.name }),
+      el("span", { class: "muted", text: "Défi " + (run.i + 1) + " / " + run.qs.length })
+    ]));
+    var pr = el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(run.qs.length), "aria-valuenow": String(run.i) }, [el("i", {})]);
+    pr.firstChild.style.width = (run.i / run.qs.length * 100) + "%";
+    app.appendChild(pr);
+    app.appendChild(el("div", { class: "sheet" }, inner));
+    window.scrollTo(0, 0);
+  }
+
+  function nextButton() {
+    var last = run.i === run.qs.length - 1;
+    return el("button", { class: "primary", type: "button", text: last ? "Voir mon résultat" : "Défi suivant →",
+      onclick: function () { run.i += 1; if (run.i >= run.qs.length) showResult(); else showQuestion(); } });
+  }
+
+  function finish(fb, credit, msg, extra) {
+    run.score += credit;
+    fb.innerHTML = "";
+    var head = credit >= 1 ? "Bravo ! " : credit > 0 ? "Bien joué ! " : "Pas cette fois. ";
+    fb.appendChild(el("div", { class: "feedback " + (credit > 0 ? "ok" : "ko") }, [el("b", { text: head }), document.createTextNode(msg)]));
+    if (extra) fb.appendChild(extra);
+    var nb = nextButton();
+    fb.appendChild(nb);
+    nb.focus();
+  }
+
+  function showQuestion() { RENDER[run.qs[run.i].type](run.qs[run.i]); }
+
+  function showResult() {
+    var a = run.act, n = run.qs.length, s = run.score, st = starsFor(s, n);
+    if (st > (best[a.id] || 0)) { best[a.id] = st; store("pp-best", JSON.stringify(best)); }
+    var msg = st === 3 ? "Excellent travail !" : st === 2 ? "Très bien !" : st === 1 ? "Bon début, continue !" : "Essaie encore, tu vas y arriver !";
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [el("button", { class: "back", type: "button", onclick: showMenu, text: "← Menu" }), el("strong", { text: a.name })]));
+    app.appendChild(el("div", { class: "sheet result" }, [
+      el("h2", { text: msg }),
+      el("div", { class: "big", text: fmt(s) + " / " + n }),
+      starRow(st),
+      el("p", { class: "who", text: (playerName ? playerName + " · " : "") + a.name }),
+      el("div", { class: "row" }, [
+        el("button", { class: "primary", type: "button", text: "Rejouer", onclick: function () { start(a); } }),
+        el("button", { class: "secondary", type: "button", text: "Choisir un autre défi", onclick: showMenu })
+      ])
+    ]));
+  }
+
+  if (window.__PP_TEST__) window.__PP_X = { makeNombre: makeNombre, makeEnquete: makeEnquete, makeCode: makeCode, makeFautes: makeFautes, ACTS: ACTS };
+  showMenu();
+})();
+</script>
+
+</body>
+</html>

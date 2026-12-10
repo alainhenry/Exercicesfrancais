@@ -9,19 +9,19 @@
 /* Concept: la couverture du cahier ; deux grandes cartes, une par matière. */
 :root {
   --paper: #fbfaf4; --page: #eef1f8; --ink: #1f2a44; --soft: #5b6682; --line: #cfd9ee;
-  --fr: #2b5fd9; --fr-ink: #ffffff; --ma: #c2352f; --ma-ink: #ffffff; --re: #1f8a4c; --re-ink: #ffffff;
+  --fr: #2b5fd9; --fr-ink: #ffffff; --ma: #c2352f; --ma-ink: #ffffff; --re: #1f8a4c; --re-ink: #ffffff; --pp: #7a4bd6; --pp-ink: #ffffff;
   --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
   --font-body: "Andika", "Comic Sans MS", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
-    --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; color-scheme: dark;
+    --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; --pp: #b79bff; --pp-ink: #1a1030; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
-  --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; color-scheme: dark;
+  --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; --pp: #b79bff; --pp-ink: #1a1030; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { background: var(--page); }
@@ -51,6 +51,8 @@ p { margin: 0; color: var(--soft); }
 .ma .go { background: var(--ma); color: var(--ma-ink); }
 .re { color: var(--re); }
 .re .go { background: var(--re); color: var(--re-ink); }
+.pp { color: var(--pp); }
+.pp .go { background: var(--pp); color: var(--pp-ink); }
 .card h2, .card .desc { color: var(--ink); }
 .card .desc { color: var(--soft); }
 </style>
@@ -78,6 +80,12 @@ p { margin: 0; color: var(--soft); }
       <span class="tag">Orthographe</span>
       <h2>Les régularités</h2>
       <span class="desc">15 régularités du cahier : le bon mot, lettres manquantes, mots brouillés, miroir magique, code secret et mots mêlés.</span>
+      <span class="go">Jouer →</span>
+    </a>
+    <a class="card pp" href="troispoints.html">
+      <span class="tag">Pour aller plus loin</span>
+      <h2>Les 3 petits points…</h2>
+      <span class="desc">Et si on allait plus loin… Nombres mystères, enquêtes, messages codés et détective des fautes. De nouveaux défis chaque semaine !</span>
       <span class="go">Jouer →</span>
     </a>
   </div>
