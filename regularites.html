@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les régularités orthographiques</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+
+/* Concept: un cahier Seyès (lignes bleues, marge rouge) ; chaque jeu est une page du cahier. */
+:root {
+  --paper: #fbfaf4;
+  --page: #eef1f8;
+  --ink: #1f2a44;
+  --soft: #5b6682;
+  --line: #cfd9ee;
+  --margin: #d9534f;
+  --accent: #2b5fd9;
+  --accent-ink: #ffffff;
+  --ok: #1f8a4c;
+  --ok-bg: #dcf3e5;
+  --bad: #c2352f;
+  --bad-bg: #fbe0de;
+  --star: #e8a400;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Andika", "Comic Sans MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+    --margin: #ef7b76; --accent: #7aa2ff; --accent-ink: #0f1730;
+    --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --star: #ffc933;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
+  --margin: #ef7b76; --accent: #7aa2ff; --accent-ink: #0f1730;
+  --ok: #6fdc9b; --ok-bg: #173a29; --bad: #ff8a84; --bad-bg: #482022; --star: #ffc933;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2 { font-family: var(--font-display); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; }
+h2 { font-size: 1.6rem; font-weight: 800; }
+p { margin: 0; }
+.muted { color: var(--soft); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.homelink { justify-self: start; text-decoration: none; color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; display: inline-block; }
+.homelink:hover { border-color: var(--accent); }
+header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.namebox { display: grid; gap: 4px; min-width: 0; }
+.namebox label { font-size: .85rem; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.namebox input {
+  font: inherit; font-size: 1.15rem; padding: 10px 14px; min-height: 48px; width: 240px; max-width: 100%;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink);
+}
+.total { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+.total .star { color: var(--star); }
+
+.sheet {
+  position: relative; background-color: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);
+  padding: 24px 24px 24px 56px;
+}
+.sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 36px; border-left: 2px solid var(--margin); opacity: .8; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.level {
+  width: 100%; text-align: left; min-height: 120px; background: var(--paper); border: 2px solid var(--line);
+  border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start;
+}
+.level:hover { border-color: var(--accent); }
+.level .name { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1.15; }
+.level .sub { color: var(--soft); font-size: .95rem; }
+.level .stars { font-size: 1.4rem; letter-spacing: 3px; color: var(--line); margin-top: auto; }
+.level .stars .on { color: var(--star); }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.back { background: none; border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; min-height: 44px; }
+.back:hover { border-color: var(--accent); }
+.progress { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.prompt { font-size: clamp(1.4rem, 4.5vw, 1.9rem); margin-bottom: 18px; line-height: 1.5; font-weight: 700; }
+.blank { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--ink); text-align: center; color: var(--accent); }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.opt {
+  min-height: 64px; font-size: 1.45rem; font-weight: 700; padding: 10px 14px; border-radius: 12px;
+  background: var(--paper); border: 3px solid var(--accent); color: var(--ink);
+}
+.opt:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.opt.dim { opacity: .45; border-color: var(--line); }
+.feedback { margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-size: 1.1rem; background: var(--paper); border: 2px solid var(--line); }
+.feedback.ok { border-color: var(--ok); background: var(--ok-bg); }
+.feedback.ko { border-color: var(--bad); background: var(--bad-bg); }
+.feedback b { font-family: var(--font-display); font-size: 1.25rem; }
+.primary {
+  margin-top: 16px; min-height: 56px; padding: 10px 28px; font-size: 1.25rem; font-weight: 700; border: 0; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink);
+}
+.primary:disabled { opacity: .45; cursor: default; }
+.secondary { margin-top: 16px; min-height: 56px; padding: 10px 22px; font-size: 1.1rem; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; min-height: 64px; }
+.zone { margin-bottom: 18px; padding: 10px; border-radius: 12px; border: 2px dashed var(--line); background: var(--paper); min-height: 84px; }
+.zone .label { font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); margin-bottom: 6px; }
+.tile { min-height: 52px; padding: 8px 16px; font-size: 1.3rem; font-weight: 700; border-radius: 10px; border: 2px solid var(--accent); background: var(--paper); }
+.tile:hover { background: var(--accent); color: var(--accent-ink); }
+
+.result { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.result .big { font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1; }
+.result .stars { font-size: 3rem; letter-spacing: 6px; color: var(--line); }
+.result .stars .on { color: var(--star); }
+.result .who { color: var(--soft); }
+@media (max-width: 480px) { .sheet { padding: 18px 16px 18px 46px; } .sheet::before { left: 30px; } }
+@media (prefers-reduced-motion: reduce) { .progress > i { transition: none; } }
+
+/* ---- ajouts pour les régularités ---- */
+.rulebox { padding: 12px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); font-weight: 700; }
+.slot { display: inline-block; min-width: 1.3em; height: 1.5em; border: 0; border-bottom: 3px solid var(--ink); background: transparent; font: inherit; font-weight: 700; color: var(--accent); text-align: center; padding: 0 2px; margin: 0 2px; vertical-align: baseline; }
+.word { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 9vw, 3rem); letter-spacing: .04em; margin-bottom: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+.alpha { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; font-size: .8rem; text-align: center; margin-bottom: 16px; }
+.alpha b { display: block; }
+.alpha span { color: var(--soft); }
+.codebox { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.cbox { width: 46px; text-align: center; }
+.cbox .nb { font-size: .9rem; color: var(--soft); }
+.cbox .lt { height: 52px; border: 3px solid var(--ink); border-radius: 8px; font-size: 1.6rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--paper); }
+.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 12px 0; }
+.key { min-height: 52px; font-size: 1.3rem; font-weight: 700; border-radius: 10px; border: 2px solid var(--accent); background: var(--paper); padding: 0; }
+.key:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.key:disabled { opacity: .45; }
+.ws { display: grid; gap: 3px; margin: 0 auto 14px; max-width: 520px; touch-action: manipulation; }
+.cell { aspect-ratio: 1 / 1; min-width: 0; font-size: clamp(.95rem, 4.3vw, 1.6rem); font-weight: 700; border: 2px solid var(--line); border-radius: 6px; background: var(--paper); padding: 0; display: flex; align-items: center; justify-content: center; text-transform: uppercase; }
+.cell.start { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.cell.found { background: var(--ok-bg); border-color: var(--ok); }
+.wl { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; padding: 0; list-style: none; }
+.wl li { font-size: 1.15rem; font-weight: 700; }
+.wl li.done { text-decoration: line-through; color: var(--ok); }
+.hint { margin-bottom: 10px; color: var(--soft); }
+.sub2 { margin: 4px 0 0; color: var(--soft); }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+  var REGS = [{"id":"courants","title":"Les mots courants","rule":"Les mots courants sont des mots qu'on utilise très souvent. Je dois savoir les écrire sans erreur !","kind":"","fam":null,"words":[{"w":"alors","s":[["a",1],["l",0],["o",1],["rs",0]],"x":["alor","allors"],"a":1,"c":1,"g":1,"m":""},{"w":"après","s":[["a",1],["près",0]],"x":["aprè","apprès"],"a":1,"c":1,"g":1,"m":""},{"w":"assez","s":[["a",1],["ss",0],["e",1],["z",0]],"x":["asse","asseze"],"a":1,"c":1,"g":1,"m":""},{"w":"avant","s":[["a",1],["v",0],["a",1],["nt",0]],"x":["avan","avvant"],"a":1,"c":1,"g":1,"m":""},{"w":"avec","s":[["a",1],["v",0],["e",1],["c",0]],"x":["ave","avvec"],"a":1,"c":1,"g":1,"m":""},{"w":"en","s":[["e",1],["n",0]],"x":["enn","ene"],"a":0,"c":0,"g":0,"m":""},{"w":"encore","s":[["e",1],["nc",0],["o",1],["r",0],["e",1]],"x":["encor","enncore"],"a":1,"c":1,"g":1,"m":""},{"w":"entre","s":[["e",1],["ntr",0],["e",1]],"x":["entr","enntre"],"a":1,"c":1,"g":1,"m":""},{"w":"en face de","s":[["e",1],["n f",0],["a",1],["c",0],["e",1],[" d",0],["e",1]],"x":["en face d","enn face de"],"a":0,"c":0,"g":0,"m":""},{"w":"enfin","s":[["e",1],["nf",0],["i",1],["n",0]],"x":["enfi","ennfin"],"a":1,"c":1,"g":1,"m":""},{"w":"beaucoup","s":[["b",0],["eau",1],["c",0],["ou",1],["p",0]],"x":["beaucou","beauccoup"],"a":1,"c":1,"g":1,"m":""},{"w":"bientôt","s":[["b",0],["ie",1],["ntôt",0]],"x":["bientô","bienntôt"],"a":1,"c":1,"g":1,"m":""},{"w":"combien","s":[["c",0],["o",1],["mb",0],["ie",1],["n",0]],"x":["combie","commbien"],"a":1,"c":1,"g":1,"m":""},{"w":"comment","s":[["c",0],["o",1],["mm",0],["e",1],["nt",0]],"x":["commen","commennt"],"a":1,"c":1,"g":1,"m":""},{"w":"quand","s":[["q",0],["ua",1],["nd",0]],"x":["quan","quannd"],"a":1,"c":1,"g":1,"m":""},{"w":"quelque","s":[["q",0],["ue",1],["lq",0],["ue",1]],"x":["quelqu","quellque"],"a":1,"c":1,"g":1,"m":""},{"w":"quelqu'un","s":[["q",0],["ue",1],["lq",0],["u",1],["'",0],["u",1],["n",0]],"x":["quelqu'u","quellqu'un"],"a":0,"c":0,"g":1,"m":""},{"w":"chacun","s":[["ch",0],["a",1],["c",0],["u",1],["n",0]],"x":["chacu","chhacun"],"a":1,"c":1,"g":1,"m":""},{"w":"chaque","s":[["ch",0],["a",1],["q",0],["ue",1]],"x":["chaqu","chhaque"],"a":1,"c":1,"g":1,"m":""},{"w":"cher","s":[["ch",0],["e",1],["r",0]],"x":["che","chher"],"a":1,"c":1,"g":1,"m":""},{"w":"chère","s":[["chèr",0],["e",1]],"x":["chèr","chhère"],"a":1,"c":1,"g":1,"m":""},{"w":"chez","s":[["ch",0],["e",1],["z",0]],"x":["che","chhez"],"a":1,"c":1,"g":1,"m":""},{"w":"dedans","s":[["d",0],["e",1],["d",0],["a",1],["ns",0]],"x":["dedan","deddans"],"a":1,"c":1,"g":1,"m":""},{"w":"dehors","s":[["d",0],["e",1],["h",0],["o",1],["rs",0]],"x":["dehor","dehhors"],"a":1,"c":1,"g":1,"m":""},{"w":"jamais","s":[["j",0],["a",1],["m",0],["ai",1],["s",0]],"x":["jamai","jammais"],"a":1,"c":1,"g":1,"m":""},{"w":"jusqu'à","s":[["j",0],["u",1],["sq",0],["u",1],["'à",0]],"x":["jusqu'","jussqu'à"],"a":0,"c":0,"g":1,"m":""},{"w":"lorsque","s":[["l",0],["o",1],["rsq",0],["ue",1]],"x":["lorsqu","lorrsque"],"a":1,"c":1,"g":1,"m":""},{"w":"lorsqu'il","s":[["l",0],["o",1],["rsq",0],["u",1],["'",0],["i",1],["l",0]],"x":["lorsqu'i","lorrsqu'il"],"a":0,"c":0,"g":1,"m":""},{"w":"lorsqu'elle","s":[["l",0],["o",1],["rsq",0],["u",1],["'",0],["e",1],["ll",0],["e",1]],"x":["lorsqu'ell","lorrsqu'elle"],"a":0,"c":0,"g":1,"m":""},{"w":"maintenant","s":[["m",0],["ai",1],["nt",0],["e",1],["n",0],["a",1],["nt",0]],"x":["maintenan","mainntenant"],"a":1,"c":1,"g":1,"m":""},{"w":"mais","s":[["m",0],["ai",1],["s",0]],"x":["mai","maise"],"a":1,"c":1,"g":1,"m":""},{"w":"mieux","s":[["m",0],["ieu",1],["x",0]],"x":["mieu","mieuxe"],"a":1,"c":1,"g":1,"m":""},{"w":"moins","s":[["m",0],["oi",1],["ns",0]],"x":["moin","moinns"],"a":1,"c":1,"g":1,"m":""},{"w":"aujourd'hui","s":[["au",1],["j",0],["ou",1],["rd'h",0],["ui",1]],"x":["aujourd'hu","aujjourd'hui"],"a":0,"c":0,"g":1,"m":""},{"w":"aussi","s":[["au",1],["ss",0],["i",1]],"x":["auss","aussie"],"a":1,"c":1,"g":1,"m":""},{"w":"autant","s":[["au",1],["t",0],["a",1],["nt",0]],"x":["autan","auttant"],"a":1,"c":1,"g":1,"m":""},{"w":"où","s":[["o",1],["ù",0]],"x":["oùù","oùe"],"a":0,"c":0,"g":0,"m":""}]},{"id":"mbmp","title":"Le m devant b et p","rule":"Quand j'entends « an », « on » ou « in » devant un b ou un p, j'écris un m : am, om, im.","kind":"","fam":[["pompe","pompier"],["tombe","tomber"],["nombreux","nombre"],["simplement","simple"],["importance","important"],["compagnie","compagnon"],["parfait","imparfait"],["tambouriner","tambour"],["ambulancier","ambulance"],["championnat","champion"]],"words":[{"w":"chambre","s":[["cha",0],["m",1],["bre",0]],"x":["chanbre","chammbre"],"a":1,"c":1,"g":1,"m":""},{"w":"jambe","s":[["ja",0],["m",1],["be",0]],"x":["janbe","jammbe"],"a":1,"c":1,"g":1,"m":""},{"w":"champ","s":[["cha",0],["m",1],["p",0]],"x":["chanp","chammp"],"a":1,"c":1,"g":1,"m":""},{"w":"campagne","s":[["ca",0],["m",1],["pagne",0]],"x":["canpagne","cammpagne"],"a":1,"c":1,"g":1,"m":""},{"w":"tambour","s":[["ta",0],["m",1],["bour",0]],"x":["tanbour","tammbour"],"a":1,"c":1,"g":1,"m":""},{"w":"ramper","s":[["ra",0],["m",1],["per",0]],"x":["ranper","rammper"],"a":1,"c":1,"g":1,"m":""},{"w":"ambulance","s":[["a",0],["m",1],["bulance",0]],"x":["anbulance","ammbulance"],"a":1,"c":1,"g":1,"m":""},{"w":"champion","s":[["cha",0],["m",1],["pion",0]],"x":["chanpion","chammpion"],"a":1,"c":1,"g":1,"m":""},{"w":"pompier","s":[["po",0],["m",1],["pier",0]],"x":["ponpier","pommpier"],"a":1,"c":1,"g":1,"m":""},{"w":"tomber","s":[["to",0],["m",1],["ber",0]],"x":["tonber","tommber"],"a":1,"c":1,"g":1,"m":""},{"w":"nombre","s":[["no",0],["m",1],["bre",0]],"x":["nonbre","nommbre"],"a":1,"c":1,"g":1,"m":""},{"w":"compagnon","s":[["co",0],["m",1],["pagnon",0]],"x":["conpagnon","commpagnon"],"a":1,"c":1,"g":1,"m":""},{"w":"comprendre","s":[["co",0],["m",1],["prendre",0]],"x":["conprendre","commprendre"],"a":1,"c":1,"g":1,"m":""},{"w":"grimper","s":[["gri",0],["m",1],["per",0]],"x":["grinper","grimmper"],"a":1,"c":1,"g":1,"m":""},{"w":"important","s":[["i",0],["m",1],["portant",0]],"x":["inportant","immportant"],"a":1,"c":1,"g":1,"m":""},{"w":"simple","s":[["si",0],["m",1],["ple",0]],"x":["sinple","simmple"],"a":1,"c":1,"g":1,"m":""},{"w":"imparfait","s":[["i",0],["m",1],["parfait",0]],"x":["inparfait","immparfait"],"a":1,"c":1,"g":1,"m":""}]},{"id":"ange","title":"Le son « anj » : ang","rule":"Quand j'entends « anj » dans un mot, j'écris : ang (ange, danger, manger...).","kind":"","fam":[["angélique","ange"],["changement","changer"],["orangeade","orange"],["mélanger","mélange"],["échanger","échange"],["mangeoire","manger"],["dangereux","danger"],["étranger","étrange"]],"words":[{"w":"ange","s":[["ang",1],["e",0]],"x":["anje","enge"],"a":1,"c":1,"g":1,"m":""},{"w":"changer","s":[["ch",0],["ang",1],["er",0]],"x":["chanjer","chenger"],"a":1,"c":1,"g":1,"m":""},{"w":"orange","s":[["or",0],["ang",1],["e",0]],"x":["oranje","orenge"],"a":1,"c":1,"g":1,"m":""},{"w":"étrange","s":[["étr",0],["ang",1],["e",0]],"x":["étranje","étrenge"],"a":1,"c":1,"g":1,"m":""},{"w":"mélange","s":[["mél",0],["ang",1],["e",0]],"x":["mélanje","mélenge"],"a":1,"c":1,"g":1,"m":""},{"w":"échange","s":[["éch",0],["ang",1],["e",0]],"x":["échanje","échenge"],"a":1,"c":1,"g":1,"m":""},{"w":"grange","s":[["gr",0],["ang",1],["e",0]],"x":["granje","grenge"],"a":1,"c":1,"g":1,"m":""},{"w":"manger","s":[["m",0],["ang",1],["er",0]],"x":["manjer","menger"],"a":1,"c":1,"g":1,"m":""},{"w":"losange","s":[["los",0],["ang",1],["e",0]],"x":["losanje","losenge"],"a":1,"c":1,"g":1,"m":""},{"w":"danger","s":[["d",0],["ang",1],["er",0]],"x":["danjer","denger"],"a":1,"c":1,"g":1,"m":""}]},{"id":"ique","title":"Les mots en -ique","rule":"Quand j'entends « ik » à la fin d'un mot, j'écris : ique.","kind":"","fam":[["magie","magique"],["science","scientifique"],["musicien","musique"],["paniquer","panique"],["plastifier","plastique"],["élasticité","élastique"],["moustiquaire","moustique"],["unité","unique"],["briquet","brique"],["boutiquier","boutique"]],"words":[{"w":"magique","s":[["mag",0],["ique",1]],"x":["magik","magic"],"a":1,"c":1,"g":1,"m":""},{"w":"brique","s":[["br",0],["ique",1]],"x":["brik","bric"],"a":1,"c":1,"g":1,"m":""},{"w":"musique","s":[["mus",0],["ique",1]],"x":["musik","music"],"a":1,"c":1,"g":1,"m":""},{"w":"unique","s":[["un",0],["ique",1]],"x":["unik","unic"],"a":1,"c":1,"g":1,"m":""},{"w":"moustique","s":[["moust",0],["ique",1]],"x":["moustik","moustic"],"a":1,"c":1,"g":1,"m":""},{"w":"boutique","s":[["bout",0],["ique",1]],"x":["boutik","boutic"],"a":1,"c":1,"g":1,"m":""},{"w":"élastique","s":[["élast",0],["ique",1]],"x":["élastik","élastic"],"a":1,"c":1,"g":1,"m":""},{"w":"plastique","s":[["plast",0],["ique",1]],"x":["plastik","plastic"],"a":1,"c":1,"g":1,"m":""},{"w":"scientifique","s":[["scientif",0],["ique",1]],"x":["scientifik","scientific"],"a":1,"c":1,"g":1,"m":""},{"w":"panique","s":[["pan",0],["ique",1]],"x":["panik","panic"],"a":1,"c":1,"g":1,"m":""}]},{"id":"tion","title":"Les mots en -tion","rule":"Quand j'entends « sion » à la fin d'un mot, j'écris : tion.","kind":"","fam":[["attentif","attention"],["agir","action"],["améliorer","amélioration"],["diriger","direction"],["émouvoir","émotion"],["additionner","addition"],["opérer","opération"],["imaginer","imagination"],["solutionner","solution"],["situer","situation"]],"words":[{"w":"attention","s":[["atten",0],["tion",1]],"x":["attension","attencion"],"a":1,"c":1,"g":1,"m":""},{"w":"action","s":[["ac",0],["tion",1]],"x":["acsion","accion"],"a":1,"c":1,"g":1,"m":""},{"w":"amélioration","s":[["améliora",0],["tion",1]],"x":["améliorasion","amélioracion"],"a":1,"c":1,"g":1,"m":""},{"w":"direction","s":[["direc",0],["tion",1]],"x":["direcsion","direccion"],"a":1,"c":1,"g":1,"m":""},{"w":"émotion","s":[["émo",0],["tion",1]],"x":["émosion","émocion"],"a":1,"c":1,"g":1,"m":""},{"w":"addition","s":[["addi",0],["tion",1]],"x":["addision","addicion"],"a":1,"c":1,"g":1,"m":""},{"w":"opération","s":[["opéra",0],["tion",1]],"x":["opérasion","opéracion"],"a":1,"c":1,"g":1,"m":""},{"w":"imagination","s":[["imagina",0],["tion",1]],"x":["imaginasion","imaginacion"],"a":1,"c":1,"g":1,"m":""},{"w":"solution","s":[["solu",0],["tion",1]],"x":["solusion","solucion"],"a":1,"c":1,"g":1,"m":""},{"w":"situation","s":[["situa",0],["tion",1]],"x":["situasion","situacion"],"a":1,"c":1,"g":1,"m":""}]},{"id":"our","title":"Les mots en -our","rule":"Quand j'entends « our » à la fin d'un mot, j'écris : our.","kind":"","fam":[["journée","jour"],["tourner","tour"],["retourner","retour"],["contourner","contour"],["séjourner","séjour"],["humoriste","humour"],["amoureux","amour"]],"words":[{"w":"tour","s":[["t",0],["our",1]],"x":["toure","tourt"],"a":1,"c":1,"g":1,"m":""},{"w":"cour","s":[["c",0],["our",1]],"x":["coure","court"],"a":1,"c":1,"g":1,"m":""},{"w":"bonjour","s":[["bonj",0],["our",1]],"x":["bonjoure","bonjourt"],"a":1,"c":1,"g":1,"m":""},{"w":"retour","s":[["ret",0],["our",1]],"x":["retoure","retourt"],"a":1,"c":1,"g":1,"m":""},{"w":"jour","s":[["j",0],["our",1]],"x":["joure","jourt"],"a":1,"c":1,"g":1,"m":""},{"w":"autour","s":[["aut",0],["our",1]],"x":["autoure","autourt"],"a":1,"c":1,"g":1,"m":""},{"w":"séjour","s":[["séj",0],["our",1]],"x":["séjoure","séjourt"],"a":1,"c":1,"g":1,"m":""},{"w":"contour","s":[["cont",0],["our",1]],"x":["contoure","contourt"],"a":1,"c":1,"g":1,"m":""},{"w":"humour","s":[["hum",0],["our",1]],"x":["humoure","humourt"],"a":1,"c":1,"g":1,"m":""},{"w":"amour","s":[["am",0],["our",1]],"x":["amoure","amourt"],"a":1,"c":1,"g":1,"m":""}]},{"id":"ure","title":"Les mots en -ure","rule":"Quand j'entends « ur » à la fin d'un mot, j'écris : ure.","kind":"","fam":[["mesurer","mesure"],["lire","lecture"],["figurer","figure"],["chausser","chaussure"],["aller","allure"],["aventurier","aventure"],["naturel","nature"],["clôturer","clôture"],["nourrir","nourriture"],["blesser","blessure"]],"words":[{"w":"voiture","s":[["voit",0],["ure",1]],"x":["voitur","voiturre"],"a":1,"c":1,"g":1,"m":""},{"w":"mesure","s":[["mes",0],["ure",1]],"x":["mesur","mesurre"],"a":1,"c":1,"g":1,"m":""},{"w":"lecture","s":[["lect",0],["ure",1]],"x":["lectur","lecturre"],"a":1,"c":1,"g":1,"m":""},{"w":"figure","s":[["fig",0],["ure",1]],"x":["figur","figurre"],"a":1,"c":1,"g":1,"m":""},{"w":"chaussure","s":[["chauss",0],["ure",1]],"x":["chaussur","chaussurre"],"a":1,"c":1,"g":1,"m":""},{"w":"allure","s":[["all",0],["ure",1]],"x":["allur","allurre"],"a":1,"c":1,"g":1,"m":""},{"w":"aventure","s":[["avent",0],["ure",1]],"x":["aventur","aventurre"],"a":1,"c":1,"g":1,"m":""},{"w":"nature","s":[["nat",0],["ure",1]],"x":["natur","naturre"],"a":1,"c":1,"g":1,"m":""},{"w":"clôture","s":[["clôt",0],["ure",1]],"x":["clôtur","clôturre"],"a":1,"c":1,"g":1,"m":""},{"w":"nourriture","s":[["nourrit",0],["ure",1]],"x":["nourritur","nourriturre"],"a":1,"c":1,"g":1,"m":""},{"w":"blessure","s":[["bless",0],["ure",1]],"x":["blessur","blessurre"],"a":1,"c":1,"g":1,"m":""}]},{"id":"ette","title":"Les mots en -ette","rule":"Quand j'entends « ète » à la fin d'un mot, j'écris : ette.","kind":"","fam":[["rouler","roulette"],["lune","lunette"],["fille","fillette"],["casque","casquette"],["chausser","chaussette"],["boire","buvette"],["servir","serviette"],["toile","toilette"]],"words":[{"w":"roulette","s":[["roul",0],["ette",1]],"x":["roulète","roulete"],"a":1,"c":1,"g":1,"m":""},{"w":"lunette","s":[["lun",0],["ette",1]],"x":["lunète","lunete"],"a":1,"c":1,"g":1,"m":""},{"w":"fillette","s":[["fill",0],["ette",1]],"x":["fillète","fillete"],"a":1,"c":1,"g":1,"m":""},{"w":"casquette","s":[["casqu",0],["ette",1]],"x":["casquète","casquete"],"a":1,"c":1,"g":1,"m":""},{"w":"chaussette","s":[["chauss",0],["ette",1]],"x":["chaussète","chaussete"],"a":1,"c":1,"g":1,"m":""},{"w":"toilette","s":[["toil",0],["ette",1]],"x":["toilète","toilete"],"a":1,"c":1,"g":1,"m":""},{"w":"buvette","s":[["buv",0],["ette",1]],"x":["buvète","buvete"],"a":1,"c":1,"g":1,"m":""},{"w":"baguette","s":[["bagu",0],["ette",1]],"x":["baguète","baguete"],"a":1,"c":1,"g":1,"m":""},{"w":"chouette","s":[["chou",0],["ette",1]],"x":["chouète","chouete"],"a":1,"c":1,"g":1,"m":""},{"w":"serviette","s":[["servi",0],["ette",1]],"x":["serviète","serviete"],"a":1,"c":1,"g":1,"m":""}]},{"id":"in","title":"Les mots qui commencent par in-","rule":"Quand j'entends « in » au début d'un mot, j'écris : in.","kind":"","fam":[["croyable","incroyable"],["capable","incapable"],["juste","injuste"],["insistance","insister"],["instantané","instant"],["intelligence","intelligent"],["extérieur","intérieur"]],"words":[{"w":"incroyable","s":[["in",1],["croyable",0]],"x":["imcroyable","aincroyable"],"a":1,"c":1,"g":1,"m":""},{"w":"insister","s":[["in",1],["sister",0]],"x":["imsister","ainsister"],"a":1,"c":1,"g":1,"m":""},{"w":"invitation","s":[["in",1],["vitation",0]],"x":["imvitation","ainvitation"],"a":1,"c":1,"g":1,"m":""},{"w":"instant","s":[["in",1],["stant",0]],"x":["imstant","ainstant"],"a":1,"c":1,"g":1,"m":""},{"w":"intérieur","s":[["in",1],["térieur",0]],"x":["imtérieur","aintérieur"],"a":1,"c":1,"g":1,"m":""},{"w":"inviter","s":[["in",1],["viter",0]],"x":["imviter","ainviter"],"a":1,"c":1,"g":1,"m":""},{"w":"intelligent","s":[["in",1],["telligent",0]],"x":["imtelligent","aintelligent"],"a":1,"c":1,"g":1,"m":""},{"w":"intrépide","s":[["in",1],["trépide",0]],"x":["imtrépide","aintrépide"],"a":1,"c":1,"g":1,"m":""},{"w":"incapable","s":[["in",1],["capable",0]],"x":["imcapable","aincapable"],"a":1,"c":1,"g":1,"m":""},{"w":"injuste","s":[["in",1],["juste",0]],"x":["imjuste","ainjuste"],"a":1,"c":1,"g":1,"m":""}]},{"id":"crochet","title":"La lettre crochet","rule":"Quand je me demande s'il y a une lettre muette à la fin d'un mot, j'utilise la stratégie de la lettre crochet : je forme un mot de la même famille pour entendre la lettre.","kind":"","fam":null,"words":[{"w":"mauvais","s":[["mauvai",0],["s",1]],"x":["mauvai","mauvait"],"a":1,"c":1,"g":1,"m":""},{"w":"méchant","s":[["méchan",0],["t",1]],"x":["méchan","méchand"],"a":1,"c":1,"g":1,"m":""},{"w":"mort","s":[["mor",0],["t",1]],"x":["mor","mord"],"a":1,"c":1,"g":1,"m":""},{"w":"ouvert","s":[["ouver",0],["t",1]],"x":["ouver","ouverd"],"a":1,"c":1,"g":1,"m":""},{"w":"rond","s":[["ron",0],["d",1]],"x":["ron","ront"],"a":1,"c":1,"g":1,"m":""},{"w":"accident","s":[["acciden",0],["t",1]],"x":["acciden","accidend"],"a":1,"c":1,"g":1,"m":""},{"w":"amusant","s":[["amusan",0],["t",1]],"x":["amusan","amusand"],"a":1,"c":1,"g":1,"m":""},{"w":"froid","s":[["froi",0],["d",1]],"x":["froi","froit"],"a":1,"c":1,"g":1,"m":""},{"w":"grand","s":[["gran",0],["d",1]],"x":["gran","grant"],"a":1,"c":1,"g":1,"m":""},{"w":"profond","s":[["profon",0],["d",1]],"x":["profon","profont"],"a":1,"c":1,"g":1,"m":""},{"w":"argent","s":[["argen",0],["t",1]],"x":["argen","argend"],"a":1,"c":1,"g":1,"m":""},{"w":"camp","s":[["cam",0],["p",1]],"x":["cam","camt"],"a":1,"c":1,"g":1,"m":""},{"w":"chant","s":[["chan",0],["t",1]],"x":["chan","chand"],"a":1,"c":1,"g":1,"m":""},{"w":"chocolat","s":[["chocola",0],["t",1]],"x":["chocola","chocolad"],"a":1,"c":1,"g":1,"m":""},{"w":"bruit","s":[["brui",0],["t",1]],"x":["brui","bruid"],"a":1,"c":1,"g":1,"m":""},{"w":"droit","s":[["droi",0],["t",1]],"x":["droi","droid"],"a":1,"c":1,"g":1,"m":""},{"w":"retard","s":[["retar",0],["d",1]],"x":["retar","retart"],"a":1,"c":1,"g":1,"m":""},{"w":"brillant","s":[["brillan",0],["t",1]],"x":["brillan","brilland"],"a":1,"c":1,"g":1,"m":""},{"w":"québécois","s":[["québécoi",0],["s",1]],"x":["québécoi","québécoit"],"a":1,"c":1,"g":1,"m":""},{"w":"gourmand","s":[["gourman",0],["d",1]],"x":["gourman","gourmant"],"a":1,"c":1,"g":1,"m":""}]},{"id":"te","title":"Les mots en -té","rule":"Quand j'entends « té » à la fin d'un mot, j'écris : té.","kind":"","fam":[["beau","beauté"],["actif","activité"],["sain","santé"],["rapide","rapidité"],["qualifier","qualité"],["vrai","vérité"],["propre","propreté"],["difficile","difficulté"],["nouveau","nouveauté"],["pauvre","pauvreté"]],"words":[{"w":"beauté","s":[["beau",0],["té",1]],"x":["beauter","beautée"],"a":1,"c":1,"g":1,"m":""},{"w":"activité","s":[["activi",0],["té",1]],"x":["activiter","activitée"],"a":1,"c":1,"g":1,"m":""},{"w":"santé","s":[["san",0],["té",1]],"x":["santer","santée"],"a":1,"c":1,"g":1,"m":""},{"w":"rapidité","s":[["rapidi",0],["té",1]],"x":["rapiditer","rapiditée"],"a":1,"c":1,"g":1,"m":""},{"w":"qualité","s":[["quali",0],["té",1]],"x":["qualiter","qualitée"],"a":1,"c":1,"g":1,"m":""},{"w":"vérité","s":[["véri",0],["té",1]],"x":["vériter","véritée"],"a":1,"c":1,"g":1,"m":""},{"w":"propreté","s":[["propre",0],["té",1]],"x":["propreter","propretée"],"a":1,"c":1,"g":1,"m":""},{"w":"difficulté","s":[["difficul",0],["té",1]],"x":["difficulter","difficultée"],"a":1,"c":1,"g":1,"m":""},{"w":"nouveauté","s":[["nouveau",0],["té",1]],"x":["nouveauter","nouveautée"],"a":1,"c":1,"g":1,"m":""},{"w":"pauvreté","s":[["pauvre",0],["té",1]],"x":["pauvreter","pauvretée"],"a":1,"c":1,"g":1,"m":""}]},{"id":"esse","title":"Les mots en -esse","rule":"Quand j'entends « ès » à la fin d'un mot, j'écris : esse.","kind":"","fam":[["adresser","adresse"],["promettre","promesse"],["jeune","jeunesse"],["vite","vitesse"],["prince","princesse"],["souple","souplesse"],["poli","politesse"],["faible","faiblesse"],["gentil","gentillesse"],["triste","tristesse"]],"words":[{"w":"adresse","s":[["adr",0],["esse",1]],"x":["adrese","adrèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"promesse","s":[["prom",0],["esse",1]],"x":["promese","promèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"jeunesse","s":[["jeun",0],["esse",1]],"x":["jeunese","jeunèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"vitesse","s":[["vit",0],["esse",1]],"x":["vitese","vitèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"princesse","s":[["princ",0],["esse",1]],"x":["princese","princèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"souplesse","s":[["soupl",0],["esse",1]],"x":["souplese","souplèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"politesse","s":[["polit",0],["esse",1]],"x":["politese","politèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"faiblesse","s":[["faibl",0],["esse",1]],"x":["faiblese","faiblèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"gentillesse","s":[["gentill",0],["esse",1]],"x":["gentillese","gentillèsse"],"a":1,"c":1,"g":1,"m":""},{"w":"tristesse","s":[["trist",0],["esse",1]],"x":["tristese","tristèsse"],"a":1,"c":1,"g":1,"m":""}]},{"id":"et","title":"Les mots en -et","rule":"Quand j'entends « è » à la fin d'un mot, j'écris : et.","kind":"","fam":[["poule","poulet"],["jouer","jouet"],["inquiéter","inquiet"],["secrète","secret"],["objectif","objet"],["subjectif","sujet"],["effectif","effet"]],"words":[{"w":"billet","s":[["bill",0],["et",1]],"x":["billait","billé"],"a":1,"c":1,"g":1,"m":""},{"w":"effet","s":[["eff",0],["et",1]],"x":["effait","effé"],"a":1,"c":1,"g":1,"m":""},{"w":"secret","s":[["secr",0],["et",1]],"x":["secrait","secré"],"a":1,"c":1,"g":1,"m":""},{"w":"inquiet","s":[["inqui",0],["et",1]],"x":["inquiait","inquié"],"a":1,"c":1,"g":1,"m":""},{"w":"paquet","s":[["paqu",0],["et",1]],"x":["paquait","paqué"],"a":1,"c":1,"g":1,"m":""},{"w":"sommet","s":[["somm",0],["et",1]],"x":["sommait","sommé"],"a":1,"c":1,"g":1,"m":""},{"w":"objet","s":[["obj",0],["et",1]],"x":["objait","objé"],"a":1,"c":1,"g":1,"m":""},{"w":"jouet","s":[["jou",0],["et",1]],"x":["jouait","joué"],"a":1,"c":1,"g":1,"m":""},{"w":"poulet","s":[["poul",0],["et",1]],"x":["poulait","poulé"],"a":1,"c":1,"g":1,"m":""},{"w":"sujet","s":[["suj",0],["et",1]],"x":["sujait","sujé"],"a":1,"c":1,"g":1,"m":""}]},{"id":"adj","title":"Les adjectifs au féminin","rule":"Pour écrire un adjectif au féminin, je regarde la fin du mot : j'ajoute un e, je double la consonne ou je change la terminaison.","kind":"fem","fam":null,"words":[{"w":"nouvelle","s":[["nouve",0],["lle",1]],"x":null,"a":1,"c":1,"g":1,"m":"nouveau"},{"w":"amusante","s":[["amusant",0],["e",1]],"x":null,"a":1,"c":1,"g":1,"m":"amusant"},{"w":"ancienne","s":[["ancien",0],["ne",1]],"x":null,"a":1,"c":1,"g":1,"m":"ancien"},{"w":"aucune","s":[["aucun",0],["e",1]],"x":null,"a":1,"c":1,"g":1,"m":"aucun"},{"w":"merveilleuse","s":[["merveilleu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"merveilleux"},{"w":"chanceuse","s":[["chanceu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"chanceux"},{"w":"affreuse","s":[["affreu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"affreux"},{"w":"dangereuse","s":[["dangereu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"dangereux"},{"w":"délicieuse","s":[["délicieu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"délicieux"},{"w":"malheureuse","s":[["malheureu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"malheureux"},{"w":"légère","s":[["lég",0],["ère",1]],"x":null,"a":1,"c":1,"g":1,"m":"léger"},{"w":"secrète","s":[["secr",0],["ète",1]],"x":null,"a":1,"c":1,"g":1,"m":"secret"},{"w":"fière","s":[["fi",0],["ère",1]],"x":null,"a":1,"c":1,"g":1,"m":"fier"},{"w":"nulle","s":[["nul",0],["le",1]],"x":null,"a":1,"c":1,"g":1,"m":"nul"},{"w":"nette","s":[["net",0],["te",1]],"x":null,"a":1,"c":1,"g":1,"m":"net"},{"w":"basse","s":[["bas",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"bas"},{"w":"normale","s":[["normal",0],["e",1]],"x":null,"a":1,"c":1,"g":1,"m":"normal"},{"w":"neuve","s":[["neu",0],["ve",1]],"x":null,"a":1,"c":1,"g":1,"m":"neuf"},{"w":"sportive","s":[["sporti",0],["ve",1]],"x":null,"a":1,"c":1,"g":1,"m":"sportif"}]},{"id":"noms","title":"Les noms au féminin","rule":"Pour écrire un nom au féminin, je regarde la fin du mot : j'ajoute un e, je change la terminaison (-euse, -trice, -ère, -ne, -esse...).","kind":"fem","fam":null,"words":[{"w":"championne","s":[["champion",0],["ne",1]],"x":null,"a":1,"c":1,"g":1,"m":"champion"},{"w":"conductrice","s":[["conduct",0],["rice",1]],"x":null,"a":1,"c":1,"g":1,"m":"conducteur"},{"w":"directrice","s":[["direct",0],["rice",1]],"x":null,"a":1,"c":1,"g":1,"m":"directeur"},{"w":"docteure","s":[["docteur",0],["e",1]],"x":null,"a":1,"c":1,"g":1,"m":"docteur"},{"w":"héroïne","s":[["héro",0],["ïne",1]],"x":null,"a":1,"c":1,"g":1,"m":"héros"},{"w":"amoureuse","s":[["amoureu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"amoureux"},{"w":"boulangère","s":[["boulang",0],["ère",1]],"x":null,"a":1,"c":1,"g":1,"m":"boulanger"},{"w":"joueuse","s":[["joueu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"joueur"},{"w":"maîtresse","s":[["maître",0],["sse",1]],"x":null,"a":1,"c":1,"g":1,"m":"maître"},{"w":"professeure","s":[["professeur",0],["e",1]],"x":null,"a":1,"c":1,"g":1,"m":"professeur"},{"w":"sorcière","s":[["sorci",0],["ère",1]],"x":null,"a":1,"c":1,"g":1,"m":"sorcier"},{"w":"jongleuse","s":[["jongleu",0],["se",1]],"x":null,"a":1,"c":1,"g":1,"m":"jongleur"},{"w":"policière","s":[["polici",0],["ère",1]],"x":null,"a":1,"c":1,"g":1,"m":"policier"},{"w":"gardienne","s":[["gardien",0],["ne",1]],"x":null,"a":1,"c":1,"g":1,"m":"gardien"}]}];
+
+  var GAMES = [
+    { id: "mix", name: "Tous les jeux mélangés", sub: "10 questions variées" },
+    { id: "bon", name: "Le bon mot", sub: "Touche le mot bien écrit" },
+    { id: "lettres", name: "Les lettres ont disparu", sub: "Touche les lettres qui manquent" },
+    { id: "brouille", name: "Mots brouillés", sub: "Remets les lettres dans l’ordre" },
+    { id: "miroir", name: "Le miroir magique", sub: "Le mot est écrit à l’envers" },
+    { id: "code", name: "Code secret", sub: "Un numéro pour chaque lettre" },
+    { id: "famille", name: "Même famille", sub: "Trouve le mot de la même famille" },
+    { id: "meles", name: "Mots mêlés", sub: "Trouve les mots cachés" }
+  ];
+  var ALPHA = "abcdefghijklmnopqrstuvwxyz";
+  var N_Q = 10;
+
+  /* ---------- Utilitaires ---------- */
+  function shuffle(a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
+  function store(k, val) {
+    try { if (val === undefined) { return window.localStorage.getItem(k); } window.localStorage.setItem(k, val); } catch (e) { return null; }
+    return null;
+  }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function plain(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function chars(s) { return s.split(""); }
+  function starsFor(score, n) { var p = score / n; return p >= 0.9 ? 3 : p >= 0.7 ? 2 : p >= 0.5 ? 1 : 0; }
+  function starRow(count) {
+    var s = el("div", { class: "stars", "aria-label": count + " étoile" + (count > 1 ? "s" : "") + " sur 3" });
+    for (var i = 0; i < 3; i++) s.appendChild(el("span", { class: i < count ? "on" : "", text: "★" }));
+    return s;
+  }
+  function gameById(id) { return GAMES.filter(function (g) { return g.id === id; })[0]; }
+
+  var best = {};
+  try { best = JSON.parse(store("reg-best") || "{}") || {}; } catch (e) { best = {}; }
+  var playerName = store("reg-name") || store("dfr-name") || "";
+  var app = document.getElementById("app");
+  var run = null;
+
+  function regStars(reg) {
+    var m = 0;
+    GAMES.forEach(function (g) { m = Math.max(m, best[reg.id + ":" + g.id] || 0); });
+    return m;
+  }
+  function totalStars() { return REGS.reduce(function (s, r) { return s + regStars(r); }, 0); }
+
+  /* ---------- Disponibilité des jeux ---------- */
+  function count(reg, key) { return reg.words.filter(function (x) { return x[key]; }).length; }
+  function available(reg) {
+    return GAMES.filter(function (g) {
+      if (g.id === "bon") return reg.kind === "fem" || count(reg, "x") >= 4;
+      if (g.id === "brouille" || g.id === "miroir") return count(reg, "a") >= 4;
+      if (g.id === "code") return count(reg, "c") >= 4;
+      if (g.id === "famille") return reg.fam && reg.fam.length >= 4;
+      if (g.id === "meles") return count(reg, "g") >= 6;
+      return true;
+    });
+  }
+
+  /* ---------- Fabrication des questions ---------- */
+  function itemBon(reg, x) {
+    if (reg.kind === "fem") {
+      var others = shuffle(reg.words.filter(function (y) { return y.w !== x.w; })).slice(0, 2).map(function (y) { return y.w; });
+      return { type: "bon", prompt: "Au féminin : « " + x.m + " » devient ___", opts: [x.w].concat(others), a: x.w, tip: "On écrit : " + x.w + "." };
+    }
+    return { type: "bon", prompt: "Quelle est la bonne orthographe ?", opts: [x.w].concat(x.x), a: x.w, tip: "On écrit : " + x.w + "." };
+  }
+  function itemLettres(x) { return { type: "lettres", w: x.w, segs: x.s }; }
+  function itemBuild(type, x) { return { type: type, w: x.w }; }
+  function itemCode(x) { return { type: "code", w: x.w }; }
+  function itemFam(reg, pair) {
+    var others = shuffle(reg.words.filter(function (y) { return y.w !== pair[1]; })).slice(0, 2).map(function (y) { return y.w; });
+    return { type: "fam", base: pair[0], a: pair[1], opts: [pair[1]].concat(others) };
+  }
+  function pool(reg, key) { return shuffle(reg.words.filter(function (x) { return !key || x[key]; })); }
+
+  function makeQuestions(reg, gid) {
+    var qs;
+    if (gid === "bon") qs = pool(reg, reg.kind === "fem" ? null : "x").map(function (x) { return itemBon(reg, x); });
+    else if (gid === "lettres") qs = pool(reg).map(itemLettres);
+    else if (gid === "brouille") qs = pool(reg, "a").map(function (x) { return itemBuild("brouille", x); });
+    else if (gid === "miroir") qs = pool(reg, "a").map(function (x) { return itemBuild("miroir", x); });
+    else if (gid === "code") qs = pool(reg, "c").map(itemCode);
+    else if (gid === "famille") qs = shuffle(reg.fam).map(function (p) { return itemFam(reg, p); });
+    else {
+      var types = ["lettres"];
+      if (reg.kind === "fem" || count(reg, "x") >= 4) types.push("bon");
+      if (count(reg, "a") >= 4) types.push("brouille", "miroir");
+      if (count(reg, "c") >= 4) types.push("code");
+      var famN = (reg.fam && reg.fam.length >= 4) ? 2 : 0;
+      qs = [];
+      shuffle(reg.words).forEach(function (x) {
+        if (qs.length >= N_Q - famN) return;
+        var order = shuffle(types), t = null;
+        for (var k = 0; k < order.length; k++) {
+          var c = order[k];
+          if ((c === "brouille" || c === "miroir") && !x.a) continue;
+          if (c === "code" && !x.c) continue;
+          if (c === "bon" && reg.kind !== "fem" && !x.x) continue;
+          t = c; break;
+        }
+        if (t === "bon") qs.push(itemBon(reg, x));
+        else if (t === "brouille" || t === "miroir") qs.push(itemBuild(t, x));
+        else if (t === "code") qs.push(itemCode(x));
+        else qs.push(itemLettres(x));
+      });
+      if (famN) shuffle(reg.fam).slice(0, famN).forEach(function (p) { qs.push(itemFam(reg, p)); });
+      qs = shuffle(qs);
+    }
+    return qs.slice(0, N_Q);
+  }
+
+  /* ---------- Menus ---------- */
+  function showMenu() {
+    run = null;
+    app.innerHTML = "";
+    var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
+    input.addEventListener("input", function () { playerName = input.value.trim(); store("reg-name", playerName); });
+    var head = el("header", { class: "top" }, [
+      el("div", {}, [el("h1", { text: "Les régularités" }), el("p", { class: "muted", text: "Choisis une régularité. Une étoile par bon résultat !" })]),
+      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+    ]);
+    var list = el("ul", { class: "levels" });
+    REGS.forEach(function (r) {
+      var b = el("button", { class: "level", type: "button", onclick: function () { showReg(r); } }, [
+        el("span", { class: "name", text: r.title }), el("span", { class: "sub", text: r.words.length + " mots" }), starRow(regStars(r))
+      ]);
+      list.appendChild(el("li", {}, [b]));
+    });
+    var total = el("p", { class: "total" }, [document.createTextNode("Mes étoiles : "), el("span", { class: "star", text: "★ " }), document.createTextNode(totalStars() + " / " + REGS.length * 3)]);
+    app.appendChild(el("a", { class: "homelink", href: "index.html", text: "← Tous les défis" }));
+    app.appendChild(head);
+    app.appendChild(list);
+    app.appendChild(total);
+  }
+
+  function showReg(reg) {
+    run = null;
+    app.innerHTML = "";
+    app.appendChild(el("button", { class: "back", type: "button", onclick: showMenu, text: "← Toutes les régularités", style: "justify-self:start" }));
+    app.appendChild(el("h1", { text: reg.title }));
+    app.appendChild(el("p", { class: "rulebox", text: reg.rule }));
+    var list = el("ul", { class: "levels" });
+    available(reg).forEach(function (g) {
+      var b = el("button", { class: "level", type: "button", onclick: function () { startGame(reg, g.id); } }, [
+        el("span", { class: "name", text: g.name }), el("span", { class: "sub", text: g.sub }), starRow(best[reg.id + ":" + g.id] || 0)
+      ]);
+      list.appendChild(el("li", {}, [b]));
+    });
+    app.appendChild(list);
+  }
+
+  /* ---------- Cadre commun ---------- */
+  function startGame(reg, gid) {
+    var g = gameById(gid);
+    if (gid === "meles") return showMeles(reg, g);
+    run = { reg: reg, gid: gid, gname: g.name, qs: makeQuestions(reg, gid), i: 0, score: 0 };
+    showQuestion();
+  }
+
+  function frame(inner) {
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [
+      el("button", { class: "back", type: "button", onclick: function () { showReg(run.reg); }, text: "← Menu" }),
+      el("strong", { text: run.gname }),
+      el("span", { class: "muted", text: "Question " + (run.i + 1) + " / " + run.qs.length })
+    ]));
+    var pr = el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(run.qs.length), "aria-valuenow": String(run.i) }, [el("i", {})]);
+    pr.firstChild.style.width = (run.i / run.qs.length * 100) + "%";
+    app.appendChild(pr);
+    app.appendChild(el("div", { class: "sheet" }, inner));
+  }
+
+  function promptNode(q) {
+    var p = el("p", { class: "prompt" });
+    var parts = q.split("___");
+    p.appendChild(document.createTextNode(parts[0]));
+    if (parts.length > 1) {
+      p.appendChild(el("span", { class: "blank", text: " " }));
+      p.appendChild(document.createTextNode(parts.slice(1).join("___")));
+    }
+    return p;
+  }
+
+  function nextButton() {
+    var last = run.i === run.qs.length - 1;
+    return el("button", { class: "primary", type: "button", text: last ? "Voir mon résultat" : "Question suivante →",
+      onclick: function () { run.i += 1; if (run.i >= run.qs.length) showResult(); else showQuestion(); } });
+  }
+
+  function feedback(fb, good, msg) {
+    if (good) run.score += 1;
+    fb.innerHTML = "";
+    fb.appendChild(el("div", { class: "feedback " + (good ? "ok" : "ko") }, [
+      el("b", { text: good ? "Bravo ! " : "Pas tout à fait. " }), document.createTextNode(msg)
+    ]));
+    var nb = nextButton();
+    fb.appendChild(nb);
+    nb.focus();
+  }
+
+  function showQuestion() {
+    var item = run.qs[run.i];
+    if (item.type === "bon" || item.type === "fam") return showChoice(item);
+    if (item.type === "lettres") return showLettres(item);
+    if (item.type === "code") return showCode(item);
+    return showBuild(item);
+  }
+
+  /* ---------- Choix de réponse (le bon mot, même famille) ---------- */
+  function showChoice(item) {
+    var opts = el("div", { class: "options" });
+    var fb = el("div", { "aria-live": "polite" });
+    var prompt = item.type === "fam"
+      ? promptNode("Quel mot est de la même famille que « " + item.base + " » ?")
+      : promptNode(item.prompt);
+    var buttons = shuffle(item.opts).map(function (txt) {
+      return el("button", { class: "opt", type: "button", text: txt, onclick: function () {
+        var good = txt === item.a;
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          if (b.textContent === item.a) b.classList.add("right");
+          else if (b.textContent === txt) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+        var blank = app.querySelector(".blank");
+        if (blank) blank.textContent = item.a;
+        feedback(fb, good, item.type === "fam" ? "« " + item.a + " » est de la même famille que « " + item.base + " »." : item.tip);
+      } });
+    });
+    buttons.forEach(function (b) { opts.appendChild(b); });
+    frame([prompt, opts, fb]);
+  }
+
+  /* ---------- Les lettres ont disparu ---------- */
+  function showLettres(item) {
+    var need = [];
+    item.segs.forEach(function (s) { if (s[1]) need = need.concat(chars(s[0])); });
+    var decoyPool = shuffle(chars("aeioustrnlmpcdbfgvh").filter(function (c) { return need.indexOf(c) < 0; }));
+    var bank = shuffle(need.concat(decoyPool.slice(0, 3))).map(function (ch, i) { return { ch: ch, i: i, used: false }; });
+    var fill = need.map(function () { return null; });
+    var done = false;
+    var fb = el("div", { "aria-live": "polite" });
+    var wordBox = el("p", { class: "word" });
+    var slotBtns = [];
+    var k = 0;
+    item.segs.forEach(function (s) {
+      if (!s[0]) return;
+      if (!s[1]) { wordBox.appendChild(document.createTextNode(s[0])); return; }
+      chars(s[0]).forEach(function () {
+        var idx = k++;
+        var b = el("button", { class: "slot", type: "button", "aria-label": "Case vide", onclick: function () {
+          if (done || fill[idx] === null) return;
+          bank[fill[idx]].used = false; fill[idx] = null; draw();
+        } });
+        slotBtns.push(b); wordBox.appendChild(b);
+      });
+    });
+    var tiles = el("div", { class: "tiles" });
+    var check = el("button", { class: "primary", type: "button", text: "Vérifier", disabled: "disabled" });
+    function draw() {
+      slotBtns.forEach(function (b, i) { b.textContent = fill[i] === null ? " " : bank[fill[i]].ch; });
+      tiles.innerHTML = "";
+      bank.forEach(function (t) {
+        var b = el("button", { class: "tile", type: "button", text: t.ch, onclick: function () {
+          if (done || t.used) return;
+          var idx = fill.indexOf(null); if (idx < 0) return;
+          fill[idx] = t.i; t.used = true; draw();
+        } });
+        if (t.used) b.disabled = true;
+        tiles.appendChild(b);
+      });
+      if (fill.indexOf(null) < 0) check.removeAttribute("disabled"); else check.setAttribute("disabled", "disabled");
+    }
+    check.addEventListener("click", function () {
+      if (done) return; done = true;
+      var kk = 0, built = "";
+      item.segs.forEach(function (s) {
+        if (!s[1]) built += s[0];
+        else chars(s[0]).forEach(function () { built += bank[fill[kk++]].ch; });
+      });
+      check.hidden = true;
+      feedback(fb, built === item.w, built === item.w ? "Le mot s’écrit bien « " + item.w + " »." : "Le mot s’écrit : « " + item.w + " ».");
+    });
+    frame([el("p", { class: "prompt", text: "Complète le mot avec les lettres qui manquent." }), wordBox,
+      el("div", { class: "zone" }, [el("div", { class: "label", text: "Les lettres" }), tiles]), check, fb]);
+    draw();
+  }
+
+  /* ---------- Mots brouillés et miroir magique ---------- */
+  function showBuild(item) {
+    var mirror = item.type === "miroir";
+    var letters = chars(item.w);
+    var pool = letters.map(function (c, i) { return { c: c, id: i }; });
+    if (mirror) pool.reverse();
+    else {
+      var tries = 0;
+      do { pool = shuffle(pool); tries++; } while (pool.map(function (t) { return t.c; }).join("") === item.w && tries < 20);
+    }
+    var built = [], done = false;
+    var fb = el("div", { "aria-live": "polite" });
+    var poolBox = el("div", { class: "tiles" });
+    var buildBox = el("div", { class: "tiles" });
+    var check = el("button", { class: "primary", type: "button", text: "Vérifier", disabled: "disabled" });
+    var clear = el("button", { class: "secondary", type: "button", text: "Tout effacer" });
+    function draw() {
+      poolBox.innerHTML = ""; buildBox.innerHTML = "";
+      pool.forEach(function (t) {
+        poolBox.appendChild(el("button", { class: "tile", type: "button", text: t.c, onclick: function () {
+          if (done) return; pool = pool.filter(function (x) { return x !== t; }); built.push(t); draw(); } }));
+      });
+      built.forEach(function (t) {
+        buildBox.appendChild(el("button", { class: "tile", type: "button", text: t.c, onclick: function () {
+          if (done) return; built = built.filter(function (x) { return x !== t; }); pool.push(t); draw(); } }));
+      });
+      if (pool.length === 0) check.removeAttribute("disabled"); else check.setAttribute("disabled", "disabled");
+    }
+    clear.addEventListener("click", function () {
+      if (done) return; pool = pool.concat(built); built = [];
+      if (mirror) pool.sort(function (a, b) { return b.id - a.id; }); else pool = shuffle(pool);
+      draw();
+    });
+    check.addEventListener("click", function () {
+      if (done) return; done = true;
+      var good = built.map(function (t) { return t.c; }).join("") === item.w;
+      check.hidden = true; clear.hidden = true;
+      feedback(fb, good, good ? "Le mot est bien écrit : « " + item.w + " »." : "Le bon mot : « " + item.w + " ».");
+    });
+    var intro = mirror
+      ? [el("p", { class: "prompt", text: "Ce mot est écrit à l’envers :" }), el("p", { class: "word", text: item.w.split("").reverse().join("") }),
+         el("p", { class: "hint", text: "Touche les lettres pour écrire le mot à l’endroit." })]
+      : [el("p", { class: "prompt", text: "Remets les lettres dans le bon ordre." })];
+    var zone1 = el("div", { class: "zone" }, [el("div", { class: "label", text: "Mon mot" }), buildBox]);
+    var zone2 = el("div", { class: "zone" }, [el("div", { class: "label", text: "Les lettres" }), poolBox]);
+    frame(intro.concat([zone1, zone2, el("div", { class: "row" }, [check, clear]), fb]));
+    draw();
+  }
+
+  /* ---------- Code secret ---------- */
+  function showCode(item) {
+    var lw = plain(item.w).split("");
+    var typed = [], done = false;
+    var fb = el("div", { "aria-live": "polite" });
+    var table = el("div", { class: "alpha", "aria-hidden": "true" });
+    ALPHA.split("").forEach(function (c, i) { table.appendChild(el("div", {}, [el("b", { text: c.toUpperCase() }), el("span", { text: String(i + 1) })])); });
+    var boxes = el("div", { class: "codebox" });
+    var keys = el("div", { class: "keys" });
+    var check = el("button", { class: "primary", type: "button", text: "Vérifier", disabled: "disabled" });
+    var back = el("button", { class: "secondary", type: "button", text: "⌫ Effacer" });
+    function draw() {
+      boxes.innerHTML = "";
+      lw.forEach(function (c, i) {
+        boxes.appendChild(el("div", { class: "cbox" }, [el("div", { class: "nb", text: String(ALPHA.indexOf(c) + 1) }), el("div", { class: "lt", text: typed[i] ? typed[i].toUpperCase() : "" })]));
+      });
+      if (typed.length === lw.length) check.removeAttribute("disabled"); else check.setAttribute("disabled", "disabled");
+    }
+    ALPHA.split("").forEach(function (c) {
+      keys.appendChild(el("button", { class: "key", type: "button", text: c.toUpperCase(), onclick: function () {
+        if (done || typed.length >= lw.length) return; typed.push(c); draw(); } }));
+    });
+    back.addEventListener("click", function () { if (done) return; typed.pop(); draw(); });
+    check.addEventListener("click", function () {
+      if (done) return; done = true; check.hidden = true; back.hidden = true;
+      var good = typed.join("") === lw.join("");
+      feedback(fb, good, "Le mot est « " + item.w + " ». (Les accents ne s’écrivent pas dans le code.)");
+    });
+    frame([el("p", { class: "prompt", text: "Trouve le mot caché. Chaque numéro est une lettre." }), table, boxes, keys,
+      el("div", { class: "row" }, [check, back]), fb]);
+    draw();
+  }
+
+  /* ---------- Mots mêlés ---------- */
+  function showMeles(reg, g) {
+    var cand = shuffle(reg.words.filter(function (x) { return x.g; })).slice(0, 8);
+    var ws = cand.map(function (x) { return { w: x.w, p: plain(x.w), found: false }; });
+    var n, grid, ok = false;
+    var dirs = [[0, 1], [1, 0], [1, 1]];
+    while (!ok && ws.length > 4) {
+      n = Math.min(13, Math.max(10, Math.max.apply(null, ws.map(function (x) { return x.p.length; })) + 1));
+      for (var attempt = 0; attempt < 60 && !ok; attempt++) {
+        grid = []; for (var a = 0; a < n; a++) { grid.push([]); for (var b = 0; b < n; b++) grid[a].push(""); }
+        var all = true;
+        var sorted = ws.slice().sort(function (x, y) { return y.p.length - x.p.length; });
+        for (var wi = 0; wi < sorted.length && all; wi++) {
+          var w = sorted[wi].p, placed = false;
+          for (var t = 0; t < 300 && !placed; t++) {
+            var d = dirs[Math.floor(Math.random() * dirs.length)];
+            var r = Math.floor(Math.random() * n), c = Math.floor(Math.random() * n);
+            if (r + d[0] * (w.length - 1) >= n || c + d[1] * (w.length - 1) >= n) continue;
+            var fits = true;
+            for (var q = 0; q < w.length; q++) { var cur = grid[r + d[0] * q][c + d[1] * q]; if (cur !== "" && cur !== w.charAt(q)) { fits = false; break; } }
+            if (!fits) continue;
+            for (var q2 = 0; q2 < w.length; q2++) grid[r + d[0] * q2][c + d[1] * q2] = w.charAt(q2);
+            placed = true;
+          }
+          if (!placed) all = false;
+        }
+        ok = all;
+      }
+      if (!ok) ws.pop();
+    }
+    var fillers = "aeioustrnlmpcdbfgvh";
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (grid[i][j] === "") grid[i][j] = fillers.charAt(Math.floor(Math.random() * fillers.length));
+
+    run = { reg: reg, gid: "meles", gname: g.name, qs: ws, i: 0, score: 0 };
+    var first = null, msg = el("p", { class: "hint", "aria-live": "polite", text: "Touche la première lettre d’un mot, puis sa dernière lettre." });
+    var board = el("div", { class: "ws", style: "grid-template-columns: repeat(" + n + ", 1fr)" });
+    var cells = [];
+    var listEl = el("ul", { class: "wl" });
+    function drawList() {
+      listEl.innerHTML = "";
+      ws.forEach(function (x) { listEl.appendChild(el("li", { class: x.found ? "done" : "", text: x.w })); });
+    }
+    function mark(r, c, cls, on) { var b = cells[r][c]; if (on) b.classList.add(cls); else b.classList.remove(cls); }
+    function sign(v) { return v > 0 ? 1 : v < 0 ? -1 : 0; }
+    function tap(r, c) {
+      if (!first) { first = { r: r, c: c }; mark(r, c, "start", true); return; }
+      if (first.r === r && first.c === c) { mark(r, c, "start", false); first = null; return; }
+      var dr = r - first.r, dc = c - first.c;
+      mark(first.r, first.c, "start", false);
+      if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) {
+        msg.textContent = "Les lettres d’un mot sont en ligne droite. Essaie encore.";
+        first = { r: r, c: c }; mark(r, c, "start", true); return;
+      }
+      var len = Math.max(Math.abs(dr), Math.abs(dc)) + 1, sr = sign(dr), sc = sign(dc), str = "", path = [];
+      for (var k = 0; k < len; k++) { var rr = first.r + sr * k, cc = first.c + sc * k; str += grid[rr][cc]; path.push([rr, cc]); }
+      var rev = str.split("").reverse().join(""), hit = null;
+      ws.forEach(function (x) { if (!x.found && (x.p === str || x.p === rev)) hit = x; });
+      first = null;
+      if (hit) {
+        hit.found = true; run.score += 1;
+        path.forEach(function (p) { mark(p[0], p[1], "found", true); });
+        msg.textContent = "Bravo ! Tu as trouvé « " + hit.w + " ».";
+        drawList();
+        if (ws.every(function (x) { return x.found; })) setTimeout(showResult, 900);
+      } else {
+        msg.textContent = "Ce n’est pas un mot de la liste. Essaie encore.";
+      }
+    }
+    for (var rr0 = 0; rr0 < n; rr0++) {
+      cells.push([]);
+      for (var cc0 = 0; cc0 < n; cc0++) {
+        (function (r, c) {
+          var b = el("button", { class: "cell", type: "button", text: grid[r][c], "aria-label": "Lettre " + grid[r][c], onclick: function () { tap(r, c); } });
+          cells[r].push(b); board.appendChild(b);
+        })(rr0, cc0);
+      }
+    }
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [
+      el("button", { class: "back", type: "button", onclick: function () { showReg(reg); }, text: "← Menu" }),
+      el("strong", { text: g.name })
+    ]));
+    app.appendChild(el("div", { class: "sheet" }, [
+      el("p", { class: "prompt", text: "Trouve les " + ws.length + " mots cachés." }), msg, board, listEl,
+      el("div", { class: "row" }, [el("button", { class: "primary", type: "button", text: "J’ai fini", onclick: showResult }),
+                                    el("button", { class: "secondary", type: "button", text: "Nouvelle grille", onclick: function () { showMeles(reg, g); } })])
+    ]));
+    drawList();
+  }
+
+  /* ---------- Résultat ---------- */
+  function showResult() {
+    var reg = run.reg, n = run.qs.length, s = run.score, st = starsFor(s, n);
+    var key = reg.id + ":" + run.gid;
+    if (st > (best[key] || 0)) { best[key] = st; store("reg-best", JSON.stringify(best)); }
+    var msg = st === 3 ? "Excellent travail !" : st === 2 ? "Très bien !" : st === 1 ? "Bon début, continue !" : "Essaie encore, tu vas y arriver !";
+    var gid = run.gid;
+    app.innerHTML = "";
+    app.appendChild(el("div", { class: "bar" }, [el("button", { class: "back", type: "button", onclick: function () { showReg(reg); }, text: "← Menu" }), el("strong", { text: run.gname })]));
+    app.appendChild(el("div", { class: "sheet result" }, [
+      el("h2", { text: msg }),
+      el("div", { class: "big", text: s + " / " + n }),
+      starRow(st),
+      el("p", { class: "who", text: (playerName ? playerName + " · " : "") + reg.title + " · " + run.gname }),
+      el("div", { class: "row" }, [
+        el("button", { class: "primary", type: "button", text: "Rejouer ce jeu", onclick: function () { startGame(reg, gid); } }),
+        el("button", { class: "secondary", type: "button", text: "Choisir un autre jeu", onclick: function () { showReg(reg); } })
+      ])
+    ]));
+  }
+
+  showMenu();
+})();
+</script>
+
+</body>
+</html>
