@@ -53,6 +53,16 @@ p { margin: 0; color: var(--soft); }
 .re .go { background: var(--re); color: var(--re-ink); }
 .pp { color: var(--pp); }
 .pp .go { background: var(--pp); color: var(--pp-ink); }
+.profil { display: grid; gap: 12px; padding: 18px 22px; background: var(--paper); border: 3px solid var(--line); border-radius: 18px; }
+.profil h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin: 0; }
+.profil .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.profil label { display: grid; gap: 4px; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+.profil input { font: inherit; font-size: 1.15rem; text-transform: none; letter-spacing: 0; padding: 10px 14px; min-height: 48px; border: 2px solid var(--line); border-radius: 12px; background: var(--page); color: var(--ink); width: 100%; }
+.profil .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.profil button, .profil a.resume { font: inherit; font-weight: 700; min-height: 48px; padding: 8px 18px; border-radius: 12px; border: 2px solid var(--line); background: var(--page); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.profil button.main, .profil a.resume { background: var(--fr); color: var(--fr-ink); border-color: var(--fr); }
+.profil .small { font-size: .9rem; }
+.profil .err { color: var(--ma); font-weight: 700; }
 .card h2, .card .desc { color: var(--ink); }
 .card .desc { color: var(--soft); }
 </style>
@@ -63,6 +73,7 @@ p { margin: 0; color: var(--soft); }
     <h1>Les défis de la 302</h1>
     <p>Choisis ton défi.</p>
   </header>
+  <section class="profil" id="profil" aria-live="polite"></section>
   <div class="cards">
     <a class="card fr" href="francais.html">
       <span class="tag">Français</span>
@@ -90,5 +101,66 @@ p { margin: 0; color: var(--soft); }
     </a>
   </div>
 </main>
+<script src="profil.js"></script>
+<script>
+(function () {
+  "use strict";
+  var box = document.getElementById("profil");
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k]; else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function field(label, id, val, extra) {
+    var attrs = { id: id, type: "text", autocomplete: "off", maxlength: "40", value: val || "" };
+    Object.keys(extra || {}).forEach(function (k) { attrs[k] = extra[k]; });
+    return el("label", { for: id, text: label }, [el("input", attrs)]);
+  }
+  function showForm(editing) {
+    var p = Profil.get() || {};
+    box.innerHTML = "";
+    var err = el("p", { class: "err", text: "" });
+    var f1 = field("Prénom", "pp1", p.prenom), f2 = field("Nom de famille", "pp2", p.nom), f3 = field("Numéro d’élève", "pp3", p.numero, { inputmode: "numeric" });
+    function save() {
+      var prenom = f1.lastChild.value.trim(), nom = f2.lastChild.value.trim(), numero = f3.lastChild.value.trim();
+      if (!prenom) { err.textContent = "Écris au moins ton prénom."; f1.lastChild.focus(); return; }
+      var old = Profil.get();
+      if (old && old.numero && numero !== old.numero) {
+        if (!window.confirm("Le numéro est différent. Effacer les étoiles de cet iPad pour repartir à zéro ?")) return;
+        Profil.resetProgress();
+      }
+      Profil.set({ prenom: prenom, nom: nom, numero: numero });
+      showHome();
+    }
+    box.appendChild(el("h2", { text: editing ? "Mon profil" : "Qui joue ?" }));
+    box.appendChild(el("div", { class: "fields" }, [f1, f2, f3]));
+    box.appendChild(err);
+    var btns = [el("button", { class: "main", type: "button", text: "Enregistrer", onclick: save })];
+    if (editing) btns.push(el("button", { type: "button", text: "Annuler", onclick: showHome }));
+    box.appendChild(el("div", { class: "btns" }, btns));
+    if (!editing) box.appendChild(el("p", { class: "small", text: "Ton profil reste dans cet iPad. Tes étoiles aussi." }));
+  }
+  function showHome() {
+    var p = Profil.get();
+    if (!p) { showForm(false); return; }
+    box.innerHTML = "";
+    box.appendChild(el("h2", { text: "Bonjour " + p.prenom + " !" }));
+    var kids = [];
+    var last = Profil.getLast();
+    if (last) kids.push(el("a", { class: "resume", href: last.page + "#reprise", text: "Continuer : " + last.label + " →" }));
+    kids.push(el("button", { type: "button", text: "Mon profil", onclick: function () { showForm(true); } }));
+    box.appendChild(el("div", { class: "btns" }, kids));
+  }
+  showHome();
+  if (!Profil.get() || window.location.hash === "#profil") {
+    if (Profil.get()) showForm(true);
+    box.scrollIntoView();
+  }
+})();
+</script>
 </body>
 </html>

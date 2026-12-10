@@ -125,6 +125,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 <body>
 <div class="wrap" id="app"></div>
 
+<script src="profil.js"></script>
 <script>
 (function () {
   "use strict";
@@ -237,7 +238,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   /* ---------- État ---------- */
   var best = {};
   try { best = JSON.parse(store("kdt-best") || "{}") || {}; } catch (e) { best = {}; }
-  var playerName = store("dfr-name") || "";
+  var playerName = Profil.short();
   var app = document.getElementById("app");
   var run = null, keyHandler = null, timer = null, clockId = null;
   var limit = parseInt(store("kdt-limit") || "0", 10) || 0;   /* durée du chrono en secondes, 0 = sans chrono */
@@ -270,13 +271,11 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   /* ---------- Menu ---------- */
   function showMenu() {
     cleanup(); stopClock(); run = null; app.innerHTML = "";
-    var input =el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
-    input.addEventListener("input", function () { playerName = input.value.trim(); store("dfr-name", playerName); });
     app.appendChild(el("a", { class: "home", href: "index.html", text: "← Tous les défis" }));
     app.appendChild(el("header", { class: "top" }, [
       el("div", {}, [el("h1", { text: "Karaté des tables" }),
         el("p", { class: "muted", text: "20 questions par ceinture. Obtiens " + PASS + " sur " + TOTAL + " ou plus pour gagner ta ceinture !" })]),
-      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+      Profil.badge()
     ]));
     var choices = el("div", { class: "choices", role: "group", "aria-label": "Chronomètre" });
     [[0, "Sans chrono"], [180, "3 minutes"], [120, "2 minutes"], [60, "1 minute"]].forEach(function (c) {
@@ -304,6 +303,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   /* ---------- Partie ---------- */
   function start(belt) {
     cleanup();
+    Profil.setLast("maths.html", belt.id, "Karaté des tables · " + belt.name);
     run = { belt: belt, items: makeItems(belt), i: 0, score: 0, done: 0, input: "", locked: false, wrong: [], t0: Date.now(), limit: limit, deadline: Date.now() + limit * 1000 };
     startClock();
     showQuestion();
@@ -436,7 +436,8 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   }
 
   globalThis.__KDT = { BELTS: BELTS, makeItems: makeItems, TOTAL: TOTAL };
-  showMenu();
+  var rs = Profil.wantsResume("maths.html"), rb = rs && BELTS.filter(function (x) { return x.id === rs.id; })[0];
+  if (rb) start(rb); else showMenu();
 })();
 </script>
 </body>

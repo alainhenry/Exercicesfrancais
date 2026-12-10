@@ -132,6 +132,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 
 <div class="wrap" id="app"></div>
 
+<script src="profil.js"></script>
 <script>
 (function () {
   "use strict";
@@ -297,7 +298,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 
   var best = {};
   try { best = JSON.parse(store("dfr-best") || "{}") || {}; } catch (e) { best = {}; }
-  var playerName = store("dfr-name") || "";
+  var playerName = Profil.short();
   var app = document.getElementById("app");
   var run = null;
 
@@ -307,11 +308,9 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   function showMenu() {
     run = null;
     app.innerHTML = "";
-    var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
-    input.addEventListener("input", function () { playerName = input.value.trim(); store("dfr-name", playerName); });
     var head = el("header", { class: "top" }, [
       el("div", {}, [el("h1", { text: "Le Défi du français" }), el("p", { class: "muted", text: "Choisis un jeu. Fais de ton mieux : une étoile par bon résultat !" })]),
-      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+      Profil.badge()
     ]);
     var list = el("ul", { class: "levels" });
     LEVELS.forEach(function (l) {
@@ -330,6 +329,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   /* ---------- Jeu ---------- */
   function startLevel(l) {
     var qs = shuffle(l.bank).slice(0, l.n);
+    Profil.setLast("francais.html", l.id, "Le Défi du français · " + l.name);
     run = { level: l, qs: qs, i: 0, score: 0 };
     showQuestion();
   }
@@ -464,7 +464,8 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
     app.appendChild(box);
   }
 
-  showMenu();
+  var rs = Profil.wantsResume("francais.html"), rl = rs && LEVELS.filter(function (x) { return x.id === rs.id; })[0];
+  if (rl) startLevel(rl); else showMenu();
 })();
 </script>
 

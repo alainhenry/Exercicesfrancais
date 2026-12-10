@@ -175,6 +175,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 
 <div class="wrap" id="app"></div>
 
+<script src="profil.js"></script>
 <script>
 (function () {
   "use strict";
@@ -602,7 +603,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   /* ---------- État ---------- */
   var best = {};
   try { best = JSON.parse(store("pp-best") || "{}") || {}; } catch (e) { best = {}; }
-  var playerName = store("pp-name") || store("reg-name") || store("dfr-name") || "";
+  var playerName = Profil.short();
   var app = document.getElementById("app");
   var run = null;
 
@@ -613,11 +614,9 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   function showMenu() {
     run = null;
     app.innerHTML = "";
-    var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
-    input.addEventListener("input", function () { playerName = input.value.trim(); store("pp-name", playerName); });
     var head = el("header", { class: "top" }, [
       el("div", {}, [el("h1", { text: "Le coin des énigmes" }), el("p", { class: "tagline", text: "Et si on allait plus loin…" })]),
-      el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
+      Profil.badge()
     ]);
     var list = el("ul", { class: "levels" });
     allActs().forEach(function (a) {
@@ -638,6 +637,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   }
 
   function start(a) {
+    Profil.setLast("troispoints.html", a.id, "Le coin des énigmes · " + a.name);
     var qs = a.build(a.n).filter(function (q) { return q; });
     run = { act: a, qs: qs, i: 0, score: 0 };
     showQuestion();
@@ -696,7 +696,8 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   }
 
   if (window.__PP_TEST__) window.__PP_X = { makeNombre: makeNombre, makeEnquete: makeEnquete, makeCode: makeCode, makeFautes: makeFautes, ACTS: ACTS };
-  showMenu();
+  var rs = Profil.wantsResume("troispoints.html"), ra = rs && allActs().filter(function (x) { return x.id === rs.id; })[0];
+  if (ra) start(ra); else showMenu();
 })();
 </script>
 
