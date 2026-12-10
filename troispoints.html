@@ -563,7 +563,24 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
      ===================================================================== */
   var RENDER = { nombre: showNombre, fautes: showFautes, enquete: showEnquete, code: showCode };
 
-  function many(make, n) { var r = []; for (var i = 0; i < n; i++) r.push(make()); return r; }
+  function itemKey(q) {
+    if (q.type === "nombre") return "n" + q.n;
+    if (q.type === "fautes") return "f" + q.toks.map(function (t) { return t.t; }).join(" ");
+    if (q.type === "code") return "c" + q.msg;
+    if (q.type === "enquete") return "e" + q.sus.map(function (s) { return s.name; }).join(",") + q.ci;
+    return String(Math.random());
+  }
+  function many(make, n) {
+    var r = [], seen = {}, guard = 0;
+    while (r.length < n && guard++ < 200) {
+      var q = make();
+      if (!q) continue;
+      var k = itemKey(q);
+      if (seen[k]) continue;
+      seen[k] = true; r.push(q);
+    }
+    return r;
+  }
 
   var ACTS = [
     { id: "nombre", name: "Nombre mystère", sub: "Trouve le nombre grâce aux indices", added: "2026-12-09", n: 5, build: function (n) { return many(makeNombre, n); } },
