@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les 3 petits points… Et si on allait plus loin…</title>
+<title>Le coin des énigmes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
 <style>
 
@@ -128,7 +128,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 @media (max-width: 480px) { .sheet { padding: 18px 16px 18px 46px; } .sheet::before { left: 30px; } }
 @media (prefers-reduced-motion: reduce) { .progress > i { transition: none; } }
 
-/* ---- ajouts pour « Les 3 petits points… » ---- */
+/* ---- ajouts pour « Le coin des énigmes » ---- */
 .tagline { margin: 2px 0 0; color: var(--soft); font-weight: 700; }
 .new { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--star); color: #3a2a00; font-size: .8rem; font-weight: 800; vertical-align: middle; }
 .footnote { margin-top: 14px; color: var(--soft); text-align: center; }
@@ -599,7 +599,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
     var input = el("input", { id: "nom", type: "text", autocomplete: "off", maxlength: "30", placeholder: "Écris ton prénom", value: playerName });
     input.addEventListener("input", function () { playerName = input.value.trim(); store("pp-name", playerName); });
     var head = el("header", { class: "top" }, [
-      el("div", {}, [el("h1", { text: "Les 3 petits points…" }), el("p", { class: "tagline", text: "Et si on allait plus loin…" })]),
+      el("div", {}, [el("h1", { text: "Le coin des énigmes" }), el("p", { class: "tagline", text: "Et si on allait plus loin…" })]),
       el("div", { class: "namebox" }, [el("label", { for: "nom", text: "Nom" }), input])
     ]);
     var list = el("ul", { class: "levels" });
