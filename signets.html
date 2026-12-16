@@ -34,7 +34,6 @@ body {
 .wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 18px; }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 800; }
-h2 { font-size: 1.35rem; font-weight: 800; }
 p { margin: 0; }
 button, a.btn { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -43,25 +42,42 @@ button, a.btn { font: inherit; cursor: pointer; }
 .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 18px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 700; }
 .btn:hover { border-color: var(--accent); }
 .btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.ok { background: var(--ok); border-color: var(--ok); color: var(--paper); }
 .muted { color: var(--soft); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .card { display: grid; gap: 6px; align-content: start; text-align: left; min-height: 150px; padding: 18px; color: var(--ink); background: var(--paper); border: 3px solid var(--line); border-radius: 18px; width: 100%; }
 .card:hover { border-color: var(--accent); }
-.num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; }
+.num { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; }
 .card h3 { font-size: 1.3rem; }
 .card .t { color: var(--soft); font-size: .95rem; }
 
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
 .panel { background: var(--paper); border: 3px solid var(--line); border-radius: 18px; padding: 18px 20px; display: grid; gap: 12px; }
 .panel.sig { border-color: var(--accent); }
 .panel ul, .panel ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
 .label { font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
-.example { background: var(--hl); border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; }
 .titlebar { display: flex; gap: 14px; align-items: center; }
+.repere { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.repere > div { background: var(--page); border-radius: 12px; padding: 10px 14px; font-size: .95rem; }
+.repere strong { display: block; }
+.robot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--page); border-radius: 14px; padding: 10px 14px; }
+.robot img { width: 130px; height: auto; border-radius: 10px; mix-blend-mode: multiply; }
+.robot .q { display: grid; gap: 6px; font-weight: 700; }
+.robot .q span:first-child { color: var(--ink); } .robot .q span:last-child { color: var(--fix); }
 .text { background: var(--hl); border-radius: 14px; padding: 16px 18px; font-size: clamp(1.25rem, 3.6vw, 1.6rem); line-height: 1.7; display: grid; gap: 4px; }
-mark.fix { background: transparent; color: var(--fix); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.cap { font-size: .95rem; color: var(--soft); }
+
+/* Texte annoté : flèches donneur → receveurs, astérisque au-dessus du mot */
+.annot { position: relative; background: var(--hl); border-radius: 14px; padding: 12px 18px 14px; font-size: clamp(1.15rem, 3.2vw, 1.5rem); }
+.annot.ex { font-size: clamp(1.05rem, 3vw, 1.3rem); }
+.annot p.ln { line-height: 2; position: relative; }
+.annot p.ln.has-arr { padding-top: 54px; }
+.annot.ex p.ln.has-arr { padding-top: 48px; }
+.annot svg.arr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; color: var(--ink); }
+.annot svg.arr .lbl { font: 700 14px/1 var(--font-body); fill: var(--accent); paint-order: stroke; stroke: var(--hl); stroke-width: 4px; text-anchor: middle; }
+.annot ruby { ruby-position: over; }
+.annot rt { font: 700 1.1em var(--font-body); color: var(--accent); line-height: 1; }
+.annot .w.fix, .text .w.fix { color: var(--fix); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.annot .w.hl { color: var(--accent); font-weight: 700; }
 .errs { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .errs li { border-left: 4px solid var(--fix); padding-left: 10px; }
 .profil-slot { justify-self: end; }
@@ -80,10 +96,11 @@ mark.fix { background: transparent; color: var(--fix); font-weight: 700; text-de
 <script>
 (function () {
   "use strict";
-  var DATA = [{"label":"Phrases et ponctuation","title":"Je m'assure que mes phrases sont bien construites et bien ponctuées.","recto":["Je mets une majuscule et un point pour chaque phrase.","J'utilise la virgule pour séparer les mots dans une énumération."],"verso":null,"exemple":["Léo achète une casquette, des souliers rouges, des bas et un chandail bleu."],"text":"il neige sur le village. Léa met un bonnet des mitaines et une écharpe rouge. Elle court vers la patinoire avec son frère quelle belle journée","corr":[[{"c":"Il"}," neige sur le village. Léa met un bonnet",{"c":","}," des mitaines et une écharpe rouge. Elle court vers la patinoire avec son frère",{"c":"."}," ",{"c":"Quelle"}," belle journée",{"c":"!"}]],"errs":[["il → Il","majuscule au début de la phrase"],["bonnet, des mitaines","virgule dans l'énumération"],["frère.","point à la fin de la phrase"],["quelle → Quelle","nouvelle phrase : majuscule"],["journée!","point d'exclamation à la fin"]],"steps":["Je lis mon texte à voix haute pour trouver où chaque phrase commence et finit.","Je vérifie la première lettre de chaque phrase : une majuscule?","Je vérifie la fin de chaque phrase : un point (. ! ?)?","Je cherche les énumérations et j'ajoute les virgules."]},{"label":"Doute sur l'orthographe","title":"Je doute de l'orthographe des mots.","recto":["Je mets un astérisque (*) à côté du mot dont je doute.","Je cherche comment l'écrire : j'utilise mes stratégies (les sons, la famille de mots, les règles que je connais) et le dictionnaire."],"verso":null,"exemple":["Mes enfants finissaient leur travail à la maison."],"text":"Pour Noël, mon père a décoré le sapin avec des boules brilantes et une grande étoille. Sous le sapin, il y avait beaucoup de cadots. Ensuite, nous avons bu du chocola chaud.","corr":[["Pour Noël, mon père a décoré le sapin avec des boules ",{"c":"brillantes"}," et une grande ",{"c":"étoile"},". Sous le sapin, il y avait beaucoup de ",{"c":"cadeaux"},". Ensuite, nous avons bu du ",{"c":"chocolat"}," chaud."]],"errs":[["brilantes → brillantes","famille de mots : briller"],["étoille → étoile","famille de mots : étoilé"],["cadots → cadeaux","cadeau + x au pluriel"],["chocola → chocolat","famille de mots : chocolatier"]],"steps":["Je lis mon texte mot à mot.","Je mets un astérisque (*) à côté du mot dont je doute.","Je vérifie avec mes stratégies : famille de mots (briller → brillant), règles connues, dictionnaire.","Je corrige le mot et j'efface l'astérisque."]},{"label":"Accords dans le groupe du nom","title":"Je fais les accords dans les groupes du nom.","recto":["Je relie le déterminant, le nom et l'adjectif.","Je vérifie le genre (m. / f.) et le nombre (s. / p.)."],"verso":[["Le nom : ","je peux le remplacer par un autre nom; je peux ajouter un déterminant ou un adjectif; je ne peux pas l'effacer."],["Le déterminant : ","je peux le remplacer par mon, ma, mes; je peux ajouter un nom; je ne peux pas l'effacer."],["L'adjectif : ","je peux ajouter très (souvent), le remplacer par un autre adjectif ou l'effacer (parfois)."]],"exemple":["Quelques chatons aimeront leur nouvelle nourriture."],"text":"Les petit lutins fabriquent des jouet magnifiques. Le père Noël remplit un grande sac rouge. Une beau étoile brille au-dessus de l'atelier.","corr":[["Les ",{"c":"petits"}," lutins fabriquent des ",{"c":"jouets"}," magnifiques. Le père Noël remplit un ",{"c":"grand"}," sac rouge. Une ",{"c":"belle"}," étoile brille au-dessus de l'atelier."]],"errs":[["petit → petits","lutins : m.p."],["jouet → jouets","des : pluriel"],["grande → grand","sac : m.s."],["beau → belle","étoile : f.s."]],"steps":["Je repère un nom (je peux ajouter un déterminant, je ne peux pas l'effacer).","Je repère son déterminant et son adjectif.","Je trace les flèches entre le déterminant, le nom et l'adjectif.","Je note le genre et le nombre (ex. : m.p.) et j'accorde chaque mot."]},{"label":"Accord des verbes","title":"J'accorde les verbes conjugués avec leur pronom de conjugaison.","recto":["Je repère le verbe avec ne / n' … pas.","Je trouve son pronom de conjugaison.","Je vérifie la terminaison du verbe."],"verso":[["Le verbe : ","je peux l'encadrer avec ne / n' … pas; je peux ajouter un pronom de conjugaison."],["Le pronom de conjugaison : ","je, tu, il-elle-on, nous, vous, ils-elles."]],"exemple":["Tu aimes les desserts au chocolat.","Vous finissez toujours votre dessert avant les autres."],"text":"Le soir de Noël, nous décorez le sapin. Tu aime les boules dorées. Papa et maman chante des chansons. Vous prépare le chocolat chaud.","corr":[["Le soir de Noël, nous ",{"c":"décorons"}," le sapin. Tu ",{"c":"aimes"}," les boules dorées. Papa et maman ",{"c":"chantent"}," des chansons. Vous ",{"c":"préparez"}," le chocolat chaud."]],"errs":[["nous décorez → décorons","pronom nous"],["tu aime → aimes","pronom tu"],["papa et maman chante → chantent","papa et maman = ils"],["vous prépare → préparez","pronom vous"]],"steps":["Je repère le verbe en l'encadrant avec ne … pas.","Je trouve son pronom de conjugaison et je les relie avec une flèche.","Si le sujet est un groupe de mots (papa et maman), je le remplace par un pronom (ils).","Je vérifie la terminaison du verbe."]},{"label":"Adjectifs avec le verbe être","title":"J'accorde les adjectifs qui suivent le verbe «être» avec le nom ou le pronom dont ils dépendent (de qui ou de quoi on parle).","recto":["Je pense au verbe être : suis, est, était, …","Je trouve de qui ou de quoi on parle.","J'accorde l'adjectif."],"verso":[["Le verbe : ","je peux l'encadrer avec ne / n' … pas; je peux ajouter un pronom de conjugaison."],["L'adjectif : ","je peux ajouter très (souvent), le remplacer ou l'effacer (parfois)."],["De qui ou de quoi on parle : ","c'est / ce sont, qui; je peux le remplacer par un pronom de conjugaison."]],"exemple":["Tes chiens sont gentils."],"text":"Le matin de Noël, les cadeaux sont beau. La neige est blanc. Mes sœurs sont content. Léa est fatigué mais elle est heureuse.","corr":[["Le matin de Noël, les cadeaux sont ",{"c":"beaux"},". La neige est ",{"c":"blanche"},". Mes sœurs sont ",{"c":"contentes"},". Léa est ",{"c":"fatiguée"}," mais elle est heureuse."]],"errs":[["cadeaux sont beau → beaux","cadeaux : m.p."],["neige est blanc → blanche","neige : f.s."],["sœurs sont content → contentes","sœurs : f.p."],["Léa est fatigué → fatiguée","Léa : f.s."]],"steps":["Je repère le verbe être (est, sont, …).","Je cherche l'adjectif qui le suit.","Je me demande : de qui ou de quoi on parle?","Je relie l'adjectif au nom (ou au pronom) et j'accorde en genre et en nombre."]},{"label":"Tiret dans les dialogues","title":"J'utilise le tiret dans les dialogues.","recto":["Je mets un tiret (–) pour marquer le changement de la personne qui parle.","Je change de ligne chaque fois qu'une nouvelle personne parle.","Je mets des guillemets « » pour rapporter les paroles de quelqu'un ou une citation."],"verso":null,"exemple":["– Mange tes légumes, dit maman.","– Non! répond l'enfant.","Maman dit : « Mange tes légumes. »"],"text":"Émile regarde par la fenêtre. Maman, est-ce que le père Noël viendra cette nuit? demande Émile. Oui, répond maman, mais tu dois dormir. D'accord, je vais laisser des biscuits, dit Émile. Avant de s'endormir, il murmure : J'ai tellement hâte à demain!","corr":[["Émile regarde par la fenêtre."],[{"c":"–"}," Maman, est-ce que le père Noël viendra cette nuit? demande Émile."],[{"c":"–"}," Oui, répond maman, mais tu dois dormir."],[{"c":"–"}," D'accord, je vais laisser des biscuits, dit Émile."],["Avant de s'endormir, il murmure : ",{"c":"«"},"\u00a0J'ai tellement hâte à demain!\u00a0",{"c":"»"}]],"errs":[["Tirets (–)","la personne qui parle change (Émile, puis maman, puis Émile) : un tiret devant chaque réplique"],["Changement de ligne","une nouvelle ligne chaque fois qu'une autre personne parle"],["Guillemets « »","à la fin, on rapporte les paroles d'Émile : on met des guillemets"]],"steps":["Je relis mon dialogue et je repère les paroles de mes personnages (les verbes qui les annoncent : demande, répond, dit, murmure).","Le tiret marque le changement de la personne qui parle : je mets un tiret au début de chaque réplique et je change de ligne.","Les guillemets « » rapportent les paroles de quelqu'un ou une citation : je les mets avant et après ce que la personne dit."]}];
+  var DATA = [{"label":"Phrases et ponctuation","title":"Je m'assure que mes phrases sont bien construites et bien ponctuées.","faire":["Je relis mes phrases.","Chaque phrase commence par une majuscule et se termine par un point (. ! ?).","Dans chaque phrase, je vérifie qu'on sait de qui ou de quoi on parle et ce qu'on en dit.","J'utilise la virgule pour séparer les mots dans une énumération."],"robot":["De qui ou de quoi on parle ?","Qu'est-ce qu'on en dit ?"],"repere":null,"exemple":[[{"t":"L","hl":true},"éo achète une casquette",{"t":",","hl":true}," des souliers rouges",{"t":",","hl":true}," des bas et un chandail bleu",{"t":".","hl":true}]],"exArrows":[],"text":"il neige sur le village. Léa met un bonnet des mitaines et une écharpe rouge. Elle court vers la patinoire avec son frère quelle belle journée","corr":[[{"t":"Il","fix":true}," neige sur le village. Léa met un bonnet",{"t":",","fix":true}," des mitaines et une écharpe rouge. Elle court vers la patinoire avec son frère",{"t":".","fix":true}," ",{"t":"Quelle","fix":true}," belle journée",{"t":"!","fix":true}]],"arrows":[],"caption":null,"errs":[["il → Il","majuscule au début de la phrase"],["bonnet, des mitaines","virgule dans l'énumération"],["frère.","point à la fin de la phrase"],["quelle → Quelle","nouvelle phrase : majuscule"],["journée!","point d'exclamation à la fin"]],"steps":["Je relis mon texte à voix haute pour trouver où chaque phrase commence et finit.","Je vérifie la majuscule au début et le point à la fin de chaque phrase.","Je me demande : de qui ou de quoi on parle? Qu'est-ce qu'on en dit?","Je cherche les énumérations et j'ajoute les virgules."]},{"label":"Doute sur l'orthographe","title":"Je doute de l'orthographe des mots.","faire":["Je mets un astérisque (*) au-dessus du mot dont je doute.","Je cherche comment l'écrire : j'écoute les sons, je pense à la famille du mot, j'utilise les règles que je connais ou le dictionnaire.","Je corrige le mot."],"robot":null,"repere":null,"exemple":[["Mes enfants ",{"t":"finissaient","id":"x","star":true}," leur travail à la maison."]],"exArrows":[],"text":"Pour Noël, mon père a décoré le sapin avec des boules brilantes et une grande étoille. Sous le sapin, il y avait beaucoup de cadots. Ensuite, nous avons bu du chocola chaud.","corr":[["Pour Noël, mon père a décoré le sapin avec des boules ",{"t":"brillantes","fix":true,"star":true}," et une grande ",{"t":"étoile","fix":true,"star":true},". Sous le sapin, il y avait beaucoup de ",{"t":"cadeaux","fix":true,"star":true},". Ensuite, nous avons bu du ",{"t":"chocolat","fix":true,"star":true}," chaud."]],"arrows":[],"caption":"Les astérisques (*) montrent les mots dont j'ai douté.","errs":[["brilantes → brillantes","famille de mots : briller"],["étoille → étoile","famille de mots : étoilé"],["cadots → cadeaux","cadeau + x au pluriel"],["chocola → chocolat","famille de mots : chocolatier"]],"steps":["Je lis mon texte mot à mot.","Je mets un astérisque (*) au-dessus de chaque mot dont je doute.","Pour chaque mot, je cherche : j'écoute les sons, je pense à la famille du mot (briller → brillant), à une règle connue (cadeau → cadeaux), ou je regarde dans le dictionnaire.","Je corrige le mot."]},{"label":"Accords dans le groupe du nom","title":"Je fais les accords dans les groupes du nom.","faire":["Je trouve le nom : c'est le donneur d'accord.","Je relie le nom à son déterminant et à son adjectif avec des flèches : ce sont les receveurs d'accord.","Je note le genre (m. / f.) et le nombre (s. / p.) du nom, puis je vérifie que le déterminant et l'adjectif s'accordent avec lui."],"robot":null,"repere":[["Le nom","je peux le remplacer par un autre nom; je peux ajouter un déterminant ou un adjectif; je ne peux pas l'effacer."],["Le déterminant","je peux le remplacer par mon, ma, mes; je peux ajouter un nom; je ne peux pas l'effacer."],["L'adjectif","je peux ajouter très (souvent), le remplacer par un autre adjectif ou l'effacer (parfois)."]],"exemple":[[{"t":"Quelques","id":"q"}," ",{"t":"chatons","id":"n1"}," aimeront ",{"t":"leur","id":"l"}," ",{"t":"nouvelle","id":"nv"}," ",{"t":"nourriture","id":"n2"},"."]],"exArrows":[{"from":"n1","to":["q"],"label":"m.p."},{"from":"n2","to":["l","nv"],"label":"f.s."}],"text":"Les petit lutins fabriquent des jouet magnifiques. Le père Noël remplit un grande sac rouge. Une beau étoile brille au-dessus de l'atelier.","corr":[[{"t":"Les","id":"a0"}," ",{"t":"petits","id":"a1","fix":true}," ",{"t":"lutins","id":"a2"}," fabriquent ",{"t":"des","id":"b0"}," ",{"t":"jouets","id":"b1","fix":true}," ",{"t":"magnifiques","id":"b2"},"."],[{"t":"Le","id":"c0"}," ",{"t":"père","id":"c1"}," Noël remplit ",{"t":"un","id":"d0"}," ",{"t":"grand","id":"d1","fix":true}," ",{"t":"sac","id":"d2"}," ",{"t":"rouge","id":"d3"},"."],[{"t":"Une","id":"e0"}," ",{"t":"belle","id":"e1","fix":true}," ",{"t":"étoile","id":"e2"}," brille au-dessus de l'atelier."]],"arrows":[{"from":"a2","to":["a0","a1"],"label":"m.p."},{"from":"b1","to":["b0","b2"],"label":"m.p."},{"from":"c1","to":["c0"],"label":"m.s."},{"from":"d2","to":["d0","d1","d3"],"label":"m.s."},{"from":"e2","to":["e0","e1"],"label":"f.s."}],"caption":null,"errs":[["petit → petits","lutins : m.p."],["jouet → jouets","des : pluriel"],["grande → grand","sac : m.s."],["beau → belle","étoile : f.s."]],"steps":["Je repère un nom : c'est le donneur d'accord (je peux ajouter un déterminant, je ne peux pas l'effacer).","Je trouve son déterminant et son adjectif : ce sont les receveurs d'accord.","Je trace une flèche du nom vers chaque receveur et j'écris le genre et le nombre (ex. : m.p.).","Je vérifie que chaque receveur est bien accordé avec le nom."]},{"label":"Accord des verbes","title":"J'accorde les verbes conjugués avec leur pronom de conjugaison.","faire":["Je repère le verbe : je peux l'encadrer avec ne / n' … pas.","Je trouve son pronom de conjugaison (je, tu, il-elle-on, nous, vous, ils-elles) : c'est le donneur d'accord.","Je relie le pronom au verbe avec une flèche : le verbe est le receveur d'accord. Je vérifie sa terminaison."],"robot":null,"repere":[["Le verbe","je peux l'encadrer avec ne / n' … pas; je peux ajouter un pronom de conjugaison."],["Le pronom de conjugaison","je, tu, il-elle-on, nous, vous, ils-elles."]],"exemple":[[{"t":"Tu","id":"t"}," ",{"t":"aimes","id":"v1"}," les desserts au chocolat."],[{"t":"Vous","id":"u"}," ",{"t":"finissez","id":"v2"}," toujours votre dessert avant les autres."]],"exArrows":[{"from":"t","to":["v1"]},{"from":"u","to":["v2"]}],"text":"Le soir de Noël, nous décorez le sapin. Tu aime les boules dorées. Papa et maman chante des chansons. Vous prépare le chocolat chaud.","corr":[["Le soir de Noël, ",{"t":"nous","id":"a"}," ",{"t":"décorons","id":"av","fix":true}," le sapin."],[{"t":"Tu","id":"b"}," ",{"t":"aimes","id":"bv","fix":true}," les boules dorées."],[{"t":"Papa et maman","id":"c"}," ",{"t":"chantent","id":"cv","fix":true}," des chansons."],[{"t":"Vous","id":"d"}," ",{"t":"préparez","id":"dv","fix":true}," le chocolat chaud."]],"arrows":[{"from":"a","to":["av"]},{"from":"b","to":["bv"]},{"from":"c","to":["cv"],"label":"= ils"},{"from":"d","to":["dv"]}],"caption":null,"errs":[["nous décorez → décorons","pronom nous"],["tu aime → aimes","pronom tu"],["papa et maman chante → chantent","papa et maman = ils"],["vous prépare → préparez","pronom vous"]],"steps":["Je repère le verbe en l'encadrant avec ne … pas.","Je trouve son pronom de conjugaison : c'est le donneur d'accord. Si le sujet est un groupe de mots (papa et maman), je le remplace par un pronom (ils).","Je trace une flèche du pronom vers le verbe : c'est le receveur d'accord.","Je vérifie la terminaison du verbe."]},{"label":"Adjectifs avec le verbe être","title":"J'accorde les adjectifs qui suivent le verbe «être» avec le nom ou le pronom dont ils dépendent (de qui ou de quoi on parle).","faire":["Je pense au verbe être (suis, est, était, …).","Je trouve de qui ou de quoi on parle : c'est le donneur d'accord.","Je relie ce dont on parle à l'adjectif avec une flèche : l'adjectif est le receveur d'accord. J'accorde en genre et en nombre."],"robot":null,"repere":[["Le verbe","je peux l'encadrer avec ne / n' … pas; je peux ajouter un pronom de conjugaison."],["L'adjectif","je peux ajouter très (souvent), le remplacer ou l'effacer (parfois)."],["De qui ou de quoi on parle","c'est / ce sont, qui; je peux le remplacer par un pronom de conjugaison."]],"exemple":[[{"t":"Tes","id":"t"}," ",{"t":"chiens","id":"n"}," sont ",{"t":"gentils","id":"g"},"."]],"exArrows":[{"from":"n","to":["g"],"label":"m.p."}],"text":"Le matin de Noël, les cadeaux sont beau. La neige est blanc. Mes sœurs sont content. Léa est fatigué mais elle est heureuse.","corr":[["Le matin de Noël, les ",{"t":"cadeaux","id":"a"}," sont ",{"t":"beaux","id":"av","fix":true},"."],["La ",{"t":"neige","id":"b"}," est ",{"t":"blanche","id":"bv","fix":true},"."],["Mes ",{"t":"sœurs","id":"c"}," sont ",{"t":"contentes","id":"cv","fix":true},"."],[{"t":"Léa","id":"d"}," est ",{"t":"fatiguée","id":"dv","fix":true}," mais ",{"t":"elle","id":"e"}," est ",{"t":"heureuse","id":"ev"},"."]],"arrows":[{"from":"a","to":["av"],"label":"m.p."},{"from":"b","to":["bv"],"label":"f.s."},{"from":"c","to":["cv"],"label":"f.p."},{"from":"d","to":["dv"],"label":"f.s."},{"from":"e","to":["ev"],"label":"f.s."}],"caption":null,"errs":[["cadeaux sont beau → beaux","cadeaux : m.p."],["neige est blanc → blanche","neige : f.s."],["sœurs sont content → contentes","sœurs : f.p."],["Léa est fatigué → fatiguée","Léa : f.s."]],"steps":["Je repère le verbe être (est, sont, …).","Je cherche de qui ou de quoi on parle : c'est le donneur d'accord.","Je trace une flèche vers l'adjectif qui suit le verbe : c'est le receveur d'accord.","J'écris le genre et le nombre (ex. : f.s.) et j'accorde l'adjectif."]},{"label":"Tiret dans les dialogues","title":"J'utilise le tiret dans les dialogues.","faire":["Je mets un tiret (–) pour marquer le changement de la personne qui parle.","Je change de ligne chaque fois qu'une nouvelle personne parle.","Je mets des guillemets « » pour rapporter les paroles de quelqu'un ou une citation."],"robot":null,"repere":null,"exemple":[["– Mange tes légumes, dit maman."],["– Non! répond l'enfant."],["Maman dit : « Mange tes légumes. »"]],"exArrows":[],"text":"Émile regarde par la fenêtre. Maman, est-ce que le père Noël viendra cette nuit? demande Émile. Oui, répond maman, mais tu dois dormir. D'accord, je vais laisser des biscuits, dit Émile. Avant de s'endormir, il murmure : J'ai tellement hâte à demain!","corr":[["Émile regarde par la fenêtre."],[{"t":"–","fix":true}," Maman, est-ce que le père Noël viendra cette nuit? demande Émile."],[{"t":"–","fix":true}," Oui, répond maman, mais tu dois dormir."],[{"t":"–","fix":true}," D'accord, je vais laisser des biscuits, dit Émile."],["Avant de s'endormir, il murmure : ",{"t":"«","fix":true}," J'ai tellement hâte à demain! ",{"t":"»","fix":true}]],"arrows":[],"caption":null,"errs":[["Tirets (–)","la personne qui parle change (Émile, puis maman, puis Émile) : un tiret devant chaque réplique"],["Changement de ligne","une nouvelle ligne chaque fois qu'une autre personne parle"],["Guillemets « »","à la fin, on rapporte les paroles d'Émile : on met des guillemets"]],"steps":["Je relis mon dialogue et je repère les paroles de mes personnages (les verbes qui les annoncent : demande, répond, dit, murmure).","Le tiret marque le changement de la personne qui parle : je mets un tiret au début de chaque réplique et je change de ligne.","Les guillemets « » rapportent les paroles de quelqu'un ou une citation : je les mets avant et après ce que la personne dit."]}];
   var view = document.getElementById("view");
   var badge = document.getElementById("badge");
   if (window.Profil) badge.appendChild(Profil.badge());
+  var NS = "http://www.w3.org/2000/svg";
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -95,15 +112,86 @@ mark.fix { background: transparent; color: var(--fix); font-weight: 700; text-de
     return n;
   }
   function go(h) { window.location.hash = h; }
-  function remember(k) {
-    if (window.Profil && Profil.setLast) Profil.setLast("signets.html", "s" + k, "Signet " + k);
-  }
+  function remember(k) { if (window.Profil && Profil.setLast) Profil.setLast("signets.html", "s" + k, "Signet " + k); }
 
+  /* ---- texte annoté ---- */
+  function seg(s) {
+    if (typeof s === "string") return document.createTextNode(s);
+    var cls = "w" + (s.fix ? " fix" : "") + (s.hl ? " hl" : "");
+    var span = el("span", { class: cls, text: s.t });
+    if (s.id) span.setAttribute("data-id", s.id);
+    if (s.star) { var r = el("ruby", {}, [span, el("rt", { text: "*" })]); return r; }
+    return span;
+  }
+  function annot(lines, arrows, cls) {
+    var box = el("div", { class: "annot" + (cls ? " " + cls : "") });
+    var hasArr = arrows && arrows.length;
+    lines.forEach(function (line) {
+      var ids = {};
+      line.forEach(function (s) { if (s && s.id) ids[s.id] = 1; });
+      var inLine = hasArr && arrows.some(function (a) { return ids[a.from]; });
+      var p = el("p", { class: "ln" + (inLine ? " has-arr" : "") }, line.map(seg));
+      box.appendChild(p);
+    });
+    if (hasArr) {
+      box._arrows = arrows;
+      requestAnimationFrame(function () { draw(box); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(box); });
+    }
+    return box;
+  }
+  var uid = 0;
+  function draw(box) {
+    if (!box.isConnected) return;
+    var old = box.querySelector("svg.arr"); if (old) old.remove();
+    var svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "arr"); svg.setAttribute("aria-hidden", "true");
+    var mid = "ah" + (++uid);
+    var defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = '<marker id="' + mid + '" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="currentColor"/></marker>';
+    svg.appendChild(defs);
+    var base = box.getBoundingClientRect();
+    function pos(id) {
+      var n = box.querySelector('[data-id="' + id + '"]'); if (!n) return null;
+      var r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - base.left, y: r.top - base.top };
+    }
+    box._arrows.forEach(function (a) {
+      var s = pos(a.from); if (!s) return;
+      var y0 = s.y - 2, dirs = 0, peak = 8;
+      a.to.forEach(function (tid) {
+        var t = pos(tid); if (!t) return;
+        var dx = t.x - s.x; dirs += dx;
+        var h = Math.min(60, 22 + Math.abs(dx) * 0.35);
+        peak = Math.max(peak, h / 2);
+        var path = document.createElementNS(NS, "path");
+        path.setAttribute("d", "M" + s.x + "," + y0 + " Q" + ((s.x + t.x) / 2) + "," + (y0 - h) + " " + t.x + "," + (t.y - 3));
+        path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "2");
+        path.setAttribute("marker-end", "url(#" + mid + ")");
+        svg.appendChild(path);
+      });
+      var dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", s.x); dot.setAttribute("cy", y0); dot.setAttribute("r", "4.5"); dot.setAttribute("fill", "currentColor");
+      svg.appendChild(dot);
+      if (a.label) {
+        var tx = document.createElementNS(NS, "text");
+        tx.setAttribute("class", "lbl"); tx.setAttribute("x", s.x); tx.setAttribute("y", y0 - peak - 6);
+        tx.textContent = a.label; svg.appendChild(tx);
+      }
+    });
+    box.appendChild(svg);
+  }
+  var timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { document.querySelectorAll(".annot").forEach(function (b) { if (b._arrows) draw(b); }); }, 120);
+  });
+
+  /* ---- vues ---- */
   function home() {
     view.innerHTML = "";
     view.appendChild(el("div", { class: "wrap" }, [
       el("h1", { text: "Mes signets d’autocorrection" }),
-      el("p", { class: "muted", text: "Choisis un signet. Tu verras comment l’utiliser, puis tu pourras corriger un texte avec lui." }),
+      el("p", { class: "muted", text: "Choisis une étape d’autocorrection. Tu verras comment faire, un exemple, puis tu pourras corriger un texte." }),
       el("div", { class: "grid" }, DATA.map(function (d, i) {
         return el("button", { class: "card", type: "button", onclick: function () { go("s" + (i + 1)); } }, [
           el("span", { class: "num", text: String(i + 1) }),
@@ -115,18 +203,21 @@ mark.fix { background: transparent; color: var(--fix); font-weight: 700; text-de
     document.title = "Mes signets d’autocorrection";
   }
 
-  function listBlock(d) {
-    var kids = [el("span", { class: "label", text: "La règle" }),
-      el("ul", {}, d.recto.map(function (t) { return el("li", { text: t }); }))];
-    if (d.verso) {
-      kids.push(el("span", { class: "label", text: "Pour repérer…" }));
-      kids.push(el("ul", {}, d.verso.map(function (v) {
-        var li = el("li", {}, [el("strong", { text: v[0] }), document.createTextNode(v[1])]);
-        return li;
+  function faireBlock(d) {
+    var kids = [el("span", { class: "label", text: "Ce que je fais" }),
+      el("ul", {}, d.faire.map(function (t) { return el("li", { text: t }); }))];
+    if (d.robot) {
+      kids.push(el("div", { class: "robot" }, [
+        el("img", { src: "robot.png", alt: "Le bonhomme à 2 pattes" }),
+        el("div", { class: "q" }, d.robot.map(function (t) { return el("span", { text: t }); }))
+      ]));
+    }
+    if (d.repere) {
+      kids.push(el("span", { class: "label", text: "Pour repérer" }));
+      kids.push(el("div", { class: "repere" }, d.repere.map(function (r) {
+        return el("div", {}, [el("strong", { text: r[0] }), document.createTextNode(r[1])]);
       })));
     }
-    kids.push(el("span", { class: "label", text: "Exemple" }));
-    kids.push(el("div", { class: "example" }, d.exemple.map(function (t) { return el("span", { text: t }); })));
     return el("section", { class: "panel sig" }, kids);
   }
 
@@ -134,59 +225,46 @@ mark.fix { background: transparent; color: var(--fix); font-weight: 700; text-de
     var d = DATA[k - 1]; if (!d) return home();
     remember(k);
     view.innerHTML = "";
-    var nav = el("div", { class: "nav" }, [
-      el("button", { class: "btn", type: "button", text: "← Tous les signets", onclick: function () { go("accueil"); } })
-    ]);
     view.appendChild(el("div", { class: "wrap" }, [
-      nav,
+      el("div", { class: "nav" }, [el("button", { class: "btn", type: "button", text: "← Tous les signets", onclick: function () { go("accueil"); } })]),
       el("div", { class: "titlebar" }, [el("span", { class: "num", text: String(k) }), el("h1", { text: d.title })]),
-      el("div", { class: "two" }, [
-        listBlock(d),
-        el("section", { class: "panel" }, [
-          el("span", { class: "label", text: "Texte à corriger" }),
-          el("p", { class: "muted", text: "Lis le texte avec ton signet. Trouve les erreurs, puis vérifie avec la correction." }),
-          el("div", { class: "text" }, [el("p", { text: d.text })]),
-          el("div", { class: "nav" }, [el("button", { class: "btn main", type: "button", text: "Voir la correction →", onclick: function () { go("c" + k); } })])
-        ])
+      faireBlock(d),
+      el("section", { class: "panel" }, [
+        el("span", { class: "label", text: "Exemple" }),
+        annot(d.exemple, d.exArrows || [], "ex")
+      ]),
+      el("section", { class: "panel" }, [
+        el("span", { class: "label", text: "Texte à corriger" }),
+        el("p", { class: "muted", text: "Lis le texte. Trouve les erreurs, puis vérifie avec la correction." }),
+        el("div", { class: "text" }, [el("p", { text: d.text })]),
+        el("div", { class: "nav" }, [el("button", { class: "btn main", type: "button", text: "Voir la correction →", onclick: function () { go("c" + k); } })])
       ])
     ]));
     document.title = "Signet " + k + " · Mes signets";
     window.scrollTo(0, 0);
   }
 
-  function corrected(d) {
-    return d.corr.map(function (line) {
-      return el("p", {}, line.map(function (seg) {
-        return typeof seg === "string" ? document.createTextNode(seg) : el("mark", { class: "fix", text: seg.c });
-      }));
-    });
-  }
-
   function correction(k) {
     var d = DATA[k - 1]; if (!d) return home();
     remember(k);
     view.innerHTML = "";
-    var nav = [
-      el("button", { class: "btn", type: "button", text: "← Retour au texte", onclick: function () { go("s" + k); } })
-    ];
     var foot = [el("button", { class: "btn", type: "button", text: "Tous les signets", onclick: function () { go("accueil"); } })];
     if (k < DATA.length) foot.push(el("button", { class: "btn main", type: "button", text: "Signet suivant →", onclick: function () { go("s" + (k + 1)); } }));
+    var corr = [el("span", { class: "label", text: "Texte corrigé" }), annot(d.corr, d.arrows, "")];
+    if (d.caption) corr.push(el("p", { class: "cap", text: d.caption }));
     view.appendChild(el("div", { class: "wrap" }, [
-      el("div", { class: "nav" }, nav),
+      el("div", { class: "nav" }, [el("button", { class: "btn", type: "button", text: "← Retour au texte", onclick: function () { go("s" + k); } })]),
       el("div", { class: "titlebar" }, [el("span", { class: "num", text: String(k) }), el("h1", { text: d.title })]),
-      el("div", { class: "two" }, [
-        el("section", { class: "panel" }, [
-          el("span", { class: "label", text: "Comment je corrige avec ce signet" }),
-          el("ol", {}, d.steps.map(function (t) { return el("li", { text: t }); }))
-        ]),
-        el("section", { class: "panel" }, [
-          el("span", { class: "label", text: "Texte corrigé" }),
-          el("div", { class: "text" }, corrected(d)),
-          el("span", { class: "label", text: "Ce qui a été corrigé" }),
-          el("ul", { class: "errs" }, d.errs.map(function (e) {
-            return el("li", {}, [el("strong", { text: e[0] }), document.createTextNode(" : " + e[1])]);
-          }))
-        ])
+      el("section", { class: "panel" }, [
+        el("span", { class: "label", text: "Comment je corrige" }),
+        el("ol", {}, d.steps.map(function (t) { return el("li", { text: t }); }))
+      ]),
+      el("section", { class: "panel" }, corr),
+      el("section", { class: "panel" }, [
+        el("span", { class: "label", text: "Ce qui a été corrigé" }),
+        el("ul", { class: "errs" }, d.errs.map(function (e) {
+          return el("li", {}, [el("strong", { text: e[0] }), document.createTextNode(" : " + e[1])]);
+        }))
       ]),
       el("div", { class: "nav" }, foot)
     ]));
