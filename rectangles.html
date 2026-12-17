@@ -312,7 +312,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 
   function makeRect(mode, r, c, k) { return { type: "rect", mode: mode, r: r, c: c, k: k || 0 }; }
   function between(a, b) { return a + rnd(b - a + 1); }
-  function makeVoir() { return makeRect("voir", between(2, 5), between(2, 5)); }
+  function makeVoir() { return makeRect("voir", between(1, 5), between(1, 5)); }
   function makeTables() {
     var f = pick([2, 5, 10]), o = between(1, 10);
     return rnd(2) ? makeRect("voir", f, o) : makeRect("voir", o, f);
@@ -436,12 +436,12 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
   }
 
   var ACTS = [
-    { id: "voir", name: "Je vois le rectangle", sub: "Petits rectangles : de 2 à 5", added: "2026-12-17", n: 8, build: function (n) { return many(makeVoir, n); } },
-    { id: "tables", name: "Tables de 2, 5 et 10", sub: "Des rectangles plus grands", added: "2026-12-17", n: 8, build: function (n) { return many(makeTables, n); } },
+    { id: "voir", name: "Je commence", sub: "Petits rectangles déjà dessinés : de 1 à 5", added: "2026-12-17", n: 8, build: function (n) { return many(makeVoir, n); } },
+    { id: "tables", name: "Tables de 2, 5 et 10", sub: "Des rectangles plus grands, sans compter", added: "2026-12-17", n: 8, build: function (n) { return many(makeTables, n); } },
     { id: "fab", name: "Je fabrique", sub: "Construis le rectangle, puis trouve le total", added: "2026-12-17", n: 6, build: function (n) { return many(makeFab, n); } },
     { id: "dec", name: "Je décompose", sub: "Coupe un grand rectangle en deux", added: "2026-12-17", n: 5, build: function (n) { return many(makeDec, n); } },
-    { id: "t9", name: "Tables de 1 à 9", sub: "Voir, fabriquer et décomposer", added: "2026-12-17", n: 10, build: makeTous(9) },
-    { id: "t10", name: "Tables de 1 à 10", sub: "Voir, fabriquer et décomposer", added: "2026-12-17", n: 10, build: makeTous(10) }
+    { id: "t9", name: "Je progresse", sub: "Tables de 1 à 9 : voir, fabriquer, décomposer", added: "2026-12-17", n: 10, build: makeTous(9) },
+    { id: "t10", name: "Pour les experts", sub: "Tables de 1 à 10 : voir, fabriquer, décomposer", added: "2026-12-17", n: 10, build: makeTous(10) }
   ];
   var MIX = { id: "mix", name: "Défi mélangé", sub: "Un peu de tout", added: "2026-12-17", n: 8, build: function (n) {
     var a = shuffle(ACTS), r = [];
