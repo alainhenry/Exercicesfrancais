@@ -437,10 +437,10 @@ header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; j
 
   var ACTS = [
     { id: "voir", name: "Je commence", sub: "Petits rectangles déjà dessinés : de 1 à 5", added: "2026-12-17", n: 8, build: function (n) { return many(makeVoir, n); } },
-    { id: "tables", name: "Tables de 2, 5 et 10", sub: "Des rectangles plus grands, sans compter", added: "2026-12-17", n: 8, build: function (n) { return many(makeTables, n); } },
+    { id: "tables", name: "Je m’entraîne", sub: "Tables de 2, 5 et 10 : des rectangles plus grands", added: "2026-12-17", n: 8, build: function (n) { return many(makeTables, n); } },
     { id: "fab", name: "Je fabrique", sub: "Construis le rectangle, puis trouve le total", added: "2026-12-17", n: 6, build: function (n) { return many(makeFab, n); } },
     { id: "dec", name: "Je décompose", sub: "Coupe un grand rectangle en deux", added: "2026-12-17", n: 5, build: function (n) { return many(makeDec, n); } },
-    { id: "t9", name: "Je progresse", sub: "Tables de 1 à 9 : voir, fabriquer, décomposer", added: "2026-12-17", n: 10, build: makeTous(9) },
+    { id: "t9", name: "Je suis un champion", sub: "Tables de 1 à 9 : voir, fabriquer, décomposer", added: "2026-12-17", n: 10, build: makeTous(9) },
     { id: "t10", name: "Pour les experts", sub: "Tables de 1 à 10 : voir, fabriquer, décomposer", added: "2026-12-17", n: 10, build: makeTous(10) }
   ];
   var MIX = { id: "mix", name: "Défi mélangé", sub: "Un peu de tout", added: "2026-12-17", n: 8, build: function (n) {
