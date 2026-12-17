@@ -9,19 +9,19 @@
 /* Concept: la couverture du cahier ; deux grandes cartes, une par matière. */
 :root {
   --paper: #fbfaf4; --page: #eef1f8; --ink: #1f2a44; --soft: #5b6682; --line: #cfd9ee;
-  --fr: #2b5fd9; --fr-ink: #ffffff; --ma: #c2352f; --ma-ink: #ffffff; --re: #1f8a4c; --re-ink: #ffffff; --pp: #7a4bd6; --pp-ink: #ffffff; --si: #c26a00; --si-ink: #ffffff;
+  --fr: #2b5fd9; --fr-ink: #ffffff; --ma: #c2352f; --ma-ink: #ffffff; --re: #1f8a4c; --re-ink: #ffffff; --pp: #7a4bd6; --pp-ink: #ffffff; --si: #c26a00; --si-ink: #ffffff; --rt: #0b7f86; --rt-ink: #ffffff;
   --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
   --font-body: "Andika", "Comic Sans MS", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
-    --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; --pp: #b79bff; --pp-ink: #1a1030; --si: #ffb454; --si-ink: #2a1800; color-scheme: dark;
+    --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; --pp: #b79bff; --pp-ink: #1a1030; --si: #ffb454; --si-ink: #2a1800; --rt: #5fd6dc; --rt-ink: #06282b; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #1d2438; --page: #131829; --ink: #eef1fb; --soft: #a2adc9; --line: #2f3a5a;
-  --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; --pp: #b79bff; --pp-ink: #1a1030; --si: #ffb454; --si-ink: #2a1800; color-scheme: dark;
+  --fr: #7aa2ff; --fr-ink: #0f1730; --ma: #ff8a84; --ma-ink: #2a0d0c; --re: #6fdc9b; --re-ink: #0a2417; --pp: #b79bff; --pp-ink: #1a1030; --si: #ffb454; --si-ink: #2a1800; --rt: #5fd6dc; --rt-ink: #06282b; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { background: var(--page); }
@@ -55,6 +55,8 @@ p { margin: 0; color: var(--soft); }
 .pp .go { background: var(--pp); color: var(--pp-ink); }
 .si { color: var(--si); }
 .si .go { background: var(--si); color: var(--si-ink); }
+.rt { color: var(--rt); }
+.rt .go { background: var(--rt); color: var(--rt-ink); }
 .profil { display: grid; gap: 12px; padding: 18px 22px; background: var(--paper); border: 3px solid var(--line); border-radius: 18px; }
 .profil h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin: 0; }
 .profil .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
@@ -87,6 +89,12 @@ p { margin: 0; color: var(--soft); }
       <span class="tag">Mathématiques</span>
       <h2>Karaté des tables</h2>
       <span class="desc">10 ceintures de la blanche à la noire. 20 questions par ceinture, avec des problèmes écrits.</span>
+      <span class="go">Jouer →</span>
+    </a>
+    <a class="card rt" href="rectangles.html">
+      <span class="tag">Mathématiques</span>
+      <h2>Les rectangles</h2>
+      <span class="desc">Vois le rectangle : 3 par 5, ça fait 15, sans compter ! Je vois, je fabrique, je décompose, tables de 1 à 10.</span>
       <span class="go">Jouer →</span>
     </a>
     <a class="card re" href="regularites.html">

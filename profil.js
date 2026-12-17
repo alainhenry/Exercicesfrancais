@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var K = "profil", LAST = "derniere";
-  var PROGRESS = ["dfr-best", "kdt-best", "reg-best", "pp-best", "dfr-name", "reg-name", "pp-name", LAST];
+  var PROGRESS = ["dfr-best", "kdt-best", "reg-best", "pp-best", "rect-best", "dfr-name", "reg-name", "pp-name", LAST];
 
   function ls(k, v) {
     try {
