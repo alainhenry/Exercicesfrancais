@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo de Noël — l'appel</title>
+<meta name="claude:search" content="Appel au hasard pour un bingo de Noël en classe, à projeter au tableau. L'enseignant pige une lettre et un mot de Noël, le tableau B-I-N-G-O se colore, une voix peut lire le mot, et on peut vérifier une carte gagnante par son numéro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{--paper:#fbfaf4;--page:#eef1f8;--ink:#1f2a44;--soft:#5b6682;--line:#cfd9ee;
+--B:#c2352f;--I:#1f8a4c;--N:#2b5fd9;--G:#c26a00;--O:#7a4bd6;--on:#ffffff;
+--font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--font-body:"Andika","Comic Sans MS",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#1d2438;--page:#131829;--ink:#eef1fb;--soft:#a2adc9;--line:#2f3a5a;
+--B:#ff8a84;--I:#6fdc9b;--N:#7aa2ff;--G:#ffb454;--O:#b79bff;--on:#0f1730;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-body);font-size:18px}
+body{padding:18px max(16px,env(safe-area-inset-left,0px)) 30px}
+.wrap{max-width:1400px;margin:0 auto;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.8rem,4vw,2.6rem);margin:0;line-height:1.1}
+.count{font-weight:700;color:var(--soft);font-size:1.1rem}
+.top{display:grid;grid-template-columns:minmax(320px,1.1fr) 1fr;gap:16px}
+@media (max-width:900px){.top{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:18px}
+.call{display:grid;place-items:center;text-align:center;gap:10px;min-height:340px}
+.ball{width:clamp(110px,14vw,170px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+font-family:var(--font-display);font-weight:800;font-size:clamp(4rem,8vw,6rem);color:var(--on);background:var(--line);line-height:1}
+.word{font-family:var(--font-display);font-weight:800;font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.05;min-height:1.1em}
+.hint{color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,select,input{font:inherit}
+button{font-weight:700;min-height:52px;padding:8px 20px;border-radius:14px;border:2px solid var(--line);background:var(--page);color:var(--ink);cursor:pointer}
+button.main{background:var(--N);color:var(--on);border-color:var(--N);font-size:1.5rem;padding:10px 36px;min-height:64px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.col{display:grid;gap:6px;align-content:start}
+.col h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:2rem;text-align:center;color:var(--on);border-radius:12px;line-height:1.4}
+.cell{border:2px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-weight:700;font-size:1rem;color:var(--soft);min-height:42px;display:grid;place-items:center;line-height:1.15}
+.cell.on{color:var(--on);border-color:transparent}
+.cell.last{outline:4px solid var(--ink);outline-offset:1px}
+.mode{display:grid;gap:10px;align-content:start}
+.mode h2,.verif h2,.win h2{font-family:var(--font-display);font-weight:800;font-size:1.4rem;margin:0}
+.mode .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pat{display:grid;grid-template-columns:repeat(5,22px);gap:3px}
+.pat i{width:22px;height:22px;border-radius:4px;border:2px solid var(--line)}
+.pat i.f{background:var(--ink);border-color:var(--ink)}
+.modename{font-family:var(--font-display);font-weight:800;font-size:2rem}
+select,input{min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink)}
+.bottom{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:900px){.bottom{grid-template-columns:1fr}}
+.vc{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px;max-width:560px}
+.vc div{border:2px solid var(--line);border-radius:8px;min-height:52px;display:grid;place-items:center;text-align:center;font-size:.9rem;font-weight:700;padding:3px;line-height:1.1}
+.vc .hd{font-family:var(--font-display);font-size:1.5rem;color:var(--on);border-color:transparent}
+.vc .ok{background:var(--I);color:var(--on);border-color:transparent}
+.vc .free{background:var(--ink);color:var(--page);border-color:transparent}
+.res{font-weight:700;font-size:1.2rem;margin-top:8px}
+.win ol{margin:8px 0 0;padding-left:1.6em;columns:2;font-size:1.1rem}
+.win form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.small{font-size:.9rem;color:var(--soft)}
+label{font-weight:700}
+.flash{animation:fl .5s ease}
+@keyframes fl{from{transform:scale(.85)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>★ Bingo de Noël ★</h1>
+  <div class="count" id="count">0 / 40 mots pigés</div>
+</header>
+<section class="top">
+  <div class="panel call" aria-live="polite">
+    <div class="ball" id="ball">?</div>
+    <div class="word" id="word">Prêts?</div>
+    <div class="hint" id="hint">Appuie sur « Piger » ou sur la barre d'espace.</div>
+    <div class="btns">
+      <button class="main" id="piger" type="button">Piger</button>
+      <button id="annuler" type="button">Annuler le dernier</button>
+      <button id="nouvelle" type="button">Nouvelle partie</button>
+      <button id="voix" type="button" aria-pressed="true">🔊 Voix : oui</button>
+    </div>
+  </div>
+  <div class="panel mode">
+    <h2>Pour gagner, il faut…</h2>
+    <div class="row"><div class="pat" id="pat"></div><div class="modename" id="modename"></div></div>
+    <label for="mode">Type de partie</label>
+    <select id="mode">
+      <option value="ligne">Une ligne</option>
+      <option value="coins">Les 4 coins</option>
+      <option value="x">Un X</option>
+      <option value="pleine">La carte pleine</option>
+    </select>
+    <p class="small">Une ligne : horizontale, verticale ou en diagonale. La case gratuite compte toujours.</p>
+  </div>
+</section>
+<section class="panel"><div class="board" id="board"></div></section>
+<section class="bottom">
+  <div class="panel verif">
+    <h2>Vérifier une carte</h2>
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <label for="num">Carte no</label>
+      <input id="num" type="number" min="1" max="20" inputmode="numeric" style="width:110px">
+      <button id="verif" type="button">Vérifier</button>
+    </div>
+    <div class="vc" id="vc"></div>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="panel win">
+    <h2>Ordre des gagnants</h2>
+    <form id="wform"><input id="wname" type="text" maxlength="30" placeholder="Prénom du gagnant" aria-label="Prénom du gagnant" autocomplete="off"><button type="submit">Ajouter</button><button type="button" id="wclear">Effacer la liste</button></form>
+    <ol id="wlist"></ol>
+    <p class="small">La liste reste seulement sur cet ordinateur.</p>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var DATA={"groupes": {"B": ["sapin", "étoile", "guirlande", "boule", "bougie", "lumières", "couronne", "houx"], "I": ["père Noël", "renne", "lutin", "ange", "bonhomme de neige", "famille", "chorale", "traîneau"], "N": ["neige", "flocon", "glaçon", "hiver", "patins", "glissade", "tuque", "mitaine"], "G": ["biscuit", "chocolat", "pain d'épice", "lait", "réveillon", "canne de Noël", "cheminée", "cloche"], "O": ["cadeau", "ruban", "emballage", "carte", "souhait", "bas de Noël", "vacances", "foulard"]}, "cartes": [[["sapin", "boule", "guirlande", "bougie", "houx"], ["famille", "bonhomme de neige", "chorale", "ange", "lutin"], ["glissade", "patins", "flocon", "tuque"], ["lait", "canne de Noël", "réveillon", "cloche", "biscuit"], ["souhait", "ruban", "foulard", "emballage", "carte"]], [["lumières", "couronne", "houx", "étoile", "guirlande"], ["lutin", "père Noël", "bonhomme de neige", "famille", "ange"], ["neige", "glissade", "flocon", "glaçon"], ["cloche", "réveillon", "biscuit", "pain d'épice", "cheminée"], ["vacances", "foulard", "bas de Noël", "emballage", "souhait"]], [["étoile", "lumières", "sapin", "guirlande", "couronne"], ["chorale", "renne", "traîneau", "ange", "père Noël"], ["glaçon", "neige", "hiver", "flocon"], ["chocolat", "canne de Noël", "cloche", "réveillon", "lait"], ["emballage", "souhait", "foulard", "cadeau", "bas de Noël"]], [["sapin", "bougie", "houx", "couronne", "étoile"], ["renne", "bonhomme de neige", "père Noël", "chorale", "lutin"], ["glaçon", "hiver", "tuque", "flocon"], ["pain d'épice", "lait", "biscuit", "cloche", "réveillon"], ["ruban", "foulard", "carte", "vacances", "souhait"]], [["sapin", "bougie", "étoile", "boule", "guirlande"], ["traîneau", "famille", "bonhomme de neige", "lutin", "chorale"], ["neige", "hiver", "flocon", "glissade"], ["lait", "chocolat", "cloche", "pain d'épice", "réveillon"], ["ruban", "foulard", "bas de Noël", "souhait", "cadeau"]], [["bougie", "boule", "sapin", "lumières", "étoile"], ["traîneau", "famille", "renne", "chorale", "ange"], ["glissade", "patins", "flocon", "mitaine"], ["biscuit", "pain d'épice", "cloche", "réveillon", "lait"], ["cadeau", "vacances", "bas de Noël", "emballage", "souhait"]], [["houx", "boule", "lumières", "couronne", "bougie"], ["chorale", "lutin", "traîneau", "ange", "bonhomme de neige"], ["neige", "mitaine", "flocon", "hiver"], ["pain d'épice", "réveillon", "biscuit", "chocolat", "canne de Noël"], ["cadeau", "emballage", "foulard", "souhait", "carte"]], [["houx", "sapin", "lumières", "guirlande", "boule"], ["père Noël", "bonhomme de neige", "ange", "chorale", "famille"], ["glaçon", "neige", "mitaine", "hiver"], ["chocolat", "lait", "cloche", "réveillon", "biscuit"], ["ruban", "souhait", "vacances", "cadeau", "carte"]], [["lumières", "sapin", "boule", "guirlande", "étoile"], ["lutin", "chorale", "père Noël", "famille", "ange"], ["glissade", "glaçon", "neige", "hiver"], ["cheminée", "pain d'épice", "biscuit", "réveillon", "lait"], ["ruban", "vacances", "foulard", "carte", "cadeau"]], [["couronne", "lumières", "bougie", "sapin", "houx"], ["père Noël", "famille", "renne", "bonhomme de neige", "ange"], ["hiver", "neige", "glaçon", "glissade"], ["cheminée", "biscuit", "lait", "chocolat", "canne de Noël"], ["emballage", "vacances", "ruban", "souhait", "foulard"]], [["houx", "bougie", "guirlande", "couronne", "étoile"], ["famille", "renne", "bonhomme de neige", "lutin", "traîneau"], ["hiver", "mitaine", "glissade", "patins"], ["cloche", "cheminée", "lait", "biscuit", "canne de Noël"], ["cadeau", "vacances", "emballage", "ruban", "souhait"]], [["couronne", "boule", "sapin", "bougie", "houx"], ["père Noël", "traîneau", "lutin", "ange", "chorale"], ["tuque", "mitaine", "hiver", "glaçon"], ["réveillon", "cheminée", "cloche", "pain d'épice", "lait"], ["ruban", "foulard", "emballage", "vacances", "souhait"]], [["étoile", "boule", "sapin", "lumières", "houx"], ["ange", "renne", "lutin", "bonhomme de neige", "père Noël"], ["glissade", "mitaine", "flocon", "neige"], ["lait", "pain d'épice", "cheminée", "canne de Noël", "réveillon"], ["bas de Noël", "cadeau", "emballage", "ruban", "souhait"]], [["guirlande", "boule", "bougie", "sapin", "étoile"], ["traîneau", "bonhomme de neige", "lutin", "famille", "chorale"], ["glaçon", "flocon", "neige", "glissade"], ["cheminée", "biscuit", "réveillon", "canne de Noël", "lait"], ["vacances", "cadeau", "emballage", "foulard", "souhait"]], [["étoile", "guirlande", "lumières", "couronne", "bougie"], ["père Noël", "traîneau", "bonhomme de neige", "ange", "famille"], ["patins", "neige", "flocon", "glissade"], ["lait", "cheminée", "cloche", "réveillon", "canne de Noël"], ["carte", "cadeau", "bas de Noël", "vacances", "ruban"]], [["sapin", "guirlande", "couronne", "lumières", "étoile"], ["traîneau", "renne", "famille", "ange", "lutin"], ["mitaine", "flocon", "patins", "glaçon"], ["biscuit", "lait", "cloche", "cheminée", "réveillon"], ["carte", "cadeau", "emballage", "ruban", "bas de Noël"]], [["couronne", "étoile", "bougie", "boule", "houx"], ["père Noël", "renne", "famille", "bonhomme de neige", "ange"], ["flocon", "glissade", "hiver", "mitaine"], ["pain d'épice", "biscuit", "réveillon", "canne de Noël", "lait"], ["carte", "bas de Noël", "vacances", "souhait", "cadeau"]], [["guirlande", "houx", "sapin", "étoile", "boule"], ["renne", "chorale", "père Noël", "bonhomme de neige", "famille"], ["glissade", "hiver", "mitaine", "patins"], ["canne de Noël", "cheminée", "réveillon", "cloche", "pain d'épice"], ["carte", "ruban", "souhait", "cadeau", "foulard"]], [["étoile", "bougie", "lumières", "sapin", "couronne"], ["lutin", "chorale", "bonhomme de neige", "renne", "famille"], ["patins", "flocon", "glissade", "hiver"], ["lait", "canne de Noël", "cloche", "chocolat", "pain d'épice"], ["vacances", "ruban", "emballage", "souhait", "foulard"]], [["sapin", "bougie", "boule", "houx", "lumières"], ["ange", "famille", "traîneau", "père Noël", "renne"], ["hiver", "glaçon", "patins", "flocon"], ["canne de Noël", "biscuit", "réveillon", "pain d'épice", "lait"], ["emballage", "vacances", "souhait", "carte", "cadeau"]]]};
+var L="BINGO", G=DATA.groupes, CARTES=DATA.cartes;
+var ALL=[];L.split("").forEach(function(l){G[l].forEach(function(w){ALL.push(l+"|"+w)})});
+var KEY="bingoNoel302";
+var st={pig:[],mode:"ligne",voix:true,win:[]};
+try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.pig))st=Object.assign(st,s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function color(l){return "var(--"+l+")"}
+var $=function(id){return document.getElementById(id)};
+// board
+var cells={};
+L.split("").forEach(function(l){
+  var col=document.createElement("div");col.className="col";
+  var h=document.createElement("h3");h.textContent=l;h.style.background=color(l);col.appendChild(h);
+  G[l].forEach(function(w){var c=document.createElement("div");c.className="cell";c.textContent=w;cells[l+"|"+w]=c;col.appendChild(c)});
+  $("board").appendChild(col);
+});
+function render(){
+  Object.keys(cells).forEach(function(k){var c=cells[k],on=st.pig.indexOf(k)>=0;c.classList.toggle("on",on);c.style.background=on?color(k[0]):"";c.classList.remove("last")});
+  var last=st.pig[st.pig.length-1];
+  if(last){cells[last].classList.add("last");var p=last.split("|");$("ball").textContent=p[0];$("ball").style.background=color(p[0]);$("word").textContent=p[1];}
+  else{$("ball").textContent="?";$("ball").style.background="var(--line)";$("word").textContent="Prêts?";}
+  $("count").textContent=st.pig.length+" / 40 mots pigés";
+  $("piger").disabled=st.pig.length>=40;$("annuler").disabled=!st.pig.length;
+  $("voix").textContent=st.voix?"🔊 Voix : oui":"🔇 Voix : non";$("voix").setAttribute("aria-pressed",st.voix?"true":"false");
+  $("mode").value=st.mode;drawMode();renderWin();
+}
+function speak(l,w){
+  if(!st.voix||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(l+"… "+w);u.lang="fr-CA";u.rate=.85;
+  var v=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});
+  var ca=v.filter(function(x){return /CA/i.test(x.lang)});if(ca.length)u.voice=ca[0];else if(v.length)u.voice=v[0];
+  speechSynthesis.speak(u)}catch(e){}
+}
+var busy=false;
+function piger(){
+  if(busy)return;var rest=ALL.filter(function(k){return st.pig.indexOf(k)<0});if(!rest.length)return;
+  busy=true;var pick=rest[Math.floor(Math.random()*rest.length)];
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var n=0,steps=reduce?0:12;
+  (function spin(){
+    if(n<steps){var r=rest[Math.floor(Math.random()*rest.length)].split("|");$("ball").textContent=r[0];$("ball").style.background=color(r[0]);$("word").textContent=r[1];n++;setTimeout(spin,60+n*8);return;}
+    st.pig.push(pick);save();render();
+    $("ball").classList.remove("flash");void $("ball").offsetWidth;$("ball").classList.add("flash");
+    var p=pick.split("|");speak(p[0],p[1]);busy=false;
+  })();
+}
+$("piger").onclick=piger;
+document.addEventListener("keydown",function(e){if(e.code==="Space"&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();piger()}});
+$("annuler").onclick=function(){st.pig.pop();save();render()};
+var armN=0;
+function twoStep(btn,label,ask,fn){var t=0;btn.onclick=function(){if(btn.dataset.arm){clearTimeout(t);delete btn.dataset.arm;btn.textContent=label;fn();return}btn.dataset.arm="1";btn.textContent=ask;t=setTimeout(function(){delete btn.dataset.arm;btn.textContent=label},3000)}}
+twoStep($("nouvelle"),"Nouvelle partie","Sûr? Clique encore",function(){st.pig=[];save();render();$("vc").innerHTML="";$("res").textContent=""});
+$("voix").onclick=function(){st.voix=!st.voix;save();render()};
+// modes
+var PAT={ligne:{n:"Une ligne",c:[10,11,12,13,14]},coins:{n:"Les 4 coins",c:[0,4,20,24]},x:{n:"Un X",c:[0,6,12,18,24,4,8,16,20]},pleine:{n:"La carte pleine",c:Array.from({length:25},function(_,i){return i})}};
+function drawMode(){var p=PAT[st.mode];$("modename").textContent=p.n;var h="";for(var i=0;i<25;i++)h+='<i class="'+(p.c.indexOf(i)>=0?"f":"")+'"></i>';$("pat").innerHTML=h}
+$("mode").onchange=function(){st.mode=this.value;save();render()};
+// verification
+function grid(n){var c=CARTES[n-1],g=[];for(var r=0;r<5;r++){g[r]=[];for(var k=0;k<5;k++){var l=L[k];if(l==="N"&&r===2)g[r][k]=null;else{var idx=(l==="N"&&r>2)?r-1:r;g[r][k]=l+"|"+c[k][idx]}}}return g}
+function hit(g,r,k){return g[r][k]===null||st.pig.indexOf(g[r][k])>=0}
+function wins(g){
+  var m=st.mode,ok=function(list){return list.every(function(i){return hit(g,Math.floor(i/5),i%5)})};
+  if(m==="ligne"){var lines=[];for(var i=0;i<5;i++){lines.push([0,1,2,3,4].map(function(k){return i*5+k}));lines.push([0,1,2,3,4].map(function(r){return r*5+i}))}lines.push([0,6,12,18,24]);lines.push([4,8,12,16,20]);return lines.some(ok)}
+  return ok(PAT[m].c);
+}
+$("verif").onclick=function(){
+  var n=parseInt($("num").value,10);if(!(n>=1&&n<=CARTES.length)){$("res").textContent="Écris un numéro de carte de 1 à "+CARTES.length+".";return}
+  var g=grid(n),h="";L.split("").forEach(function(l){h+='<div class="hd" style="background:'+color(l)+'">'+l+'</div>'});
+  for(var r=0;r<5;r++)for(var k=0;k<5;k++){var v=g[r][k];if(v===null)h+='<div class="free">★</div>';else h+='<div class="'+(st.pig.indexOf(v)>=0?"ok":"")+'">'+v.split("|")[1]+'</div>'}
+  $("vc").innerHTML=h;$("res").textContent=wins(g)?"✅ BINGO! La carte no "+n+" gagne ("+PAT[st.mode].n.toLowerCase()+").":"❌ Pas encore de bingo pour la carte no "+n+".";
+};
+$("num").addEventListener("keydown",function(e){if(e.key==="Enter")$("verif").click()});
+// gagnants
+function renderWin(){var o=$("wlist");o.innerHTML="";st.win.forEach(function(w){var li=document.createElement("li");li.textContent=w;o.appendChild(li)})}
+$("wform").onsubmit=function(e){e.preventDefault();var v=$("wname").value.trim();if(!v)return;st.win.push(v);$("wname").value="";save();renderWin()};
+twoStep($("wclear"),"Effacer la liste","Sûr? Clique encore",function(){st.win=[];save();renderWin()});
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+render();
+})();
+</script>
+</body>
+</html>
