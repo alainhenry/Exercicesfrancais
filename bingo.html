@@ -59,16 +59,30 @@ select,input{min-height:48px;padding:6px 12px;border:2px solid var(--line);borde
 .win form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .small{font-size:.9rem;color:var(--soft)}
 label{font-weight:700}
+.gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--page);z-index:9;padding:16px}
+[hidden]{display:none!important}
 .flash{animation:fl .5s ease}
 @keyframes fl{from{transform:scale(.85)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.flash{animation:none}}
 </style>
 </head>
 <body>
-<main class="wrap">
+<div id="gate" class="gate" hidden>
+  <div class="panel" style="max-width:420px;display:grid;gap:12px;text-align:center">
+    <h2 style="font-family:var(--font-display);font-weight:800;font-size:1.6rem;margin:0">Page de l'enseignant</h2>
+    <p style="margin:0;color:var(--soft)">Écris le code pour ouvrir la page d'appel.</p>
+    <form id="gform" style="display:grid;gap:10px">
+      <input id="gcode" type="password" inputmode="numeric" autocomplete="off" aria-label="Code de l'enseignant" style="font-size:1.6rem;text-align:center;letter-spacing:.3em">
+      <button class="main" type="submit" style="font-size:1.2rem;min-height:54px">Ouvrir</button>
+    </form>
+    <p id="gerr" style="margin:0;color:var(--B);font-weight:700;min-height:1.4em"></p>
+    <a href="bingo-carte.html" style="color:var(--soft);font-weight:700">← Retour à la carte de bingo</a>
+  </div>
+</div>
+<main class="wrap" id="app">
 <header>
   <h1>★ Bingo de Noël ★</h1>
-  <div class="count" id="count">0 / 40 mots pigés</div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><a href="bingo-carte.html" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
 </header>
 <section class="top">
   <div class="panel call" aria-live="polite">
@@ -201,6 +215,17 @@ $("num").addEventListener("keydown",function(e){if(e.key==="Enter")$("verif").cl
 function renderWin(){var o=$("wlist");o.innerHTML="";st.win.forEach(function(w){var li=document.createElement("li");li.textContent=w;o.appendChild(li)})}
 $("wform").onsubmit=function(e){e.preventDefault();var v=$("wname").value.trim();if(!v)return;st.win.push(v);$("wname").value="";save();renderWin()};
 twoStep($("wclear"),"Effacer la liste","Sûr? Clique encore",function(){st.win=[];save();renderWin()});
+// accès enseignant
+(function(){
+  var H="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",K="bingoProf";
+  function ok(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
+  function show(){var o=ok();$("gate").hidden=o;$("app").hidden=!o;if(!o)setTimeout(function(){$("gcode").focus()},50)}
+  async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+  $("gform").onsubmit=async function(e){e.preventDefault();var v=$("gcode").value.trim();var h="";try{h=await sha(v)}catch(err){}
+    if(h===H){try{localStorage.setItem(K,"1")}catch(err){}$("gerr").textContent="";$("gcode").value="";show()}else{$("gerr").textContent="Ce n'est pas le bon code.";$("gcode").select()}};
+  $("lock").onclick=function(){try{localStorage.removeItem(K)}catch(e){}show()};
+  show();
+})();
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 render();
 })();
