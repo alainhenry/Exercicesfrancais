@@ -85,7 +85,7 @@ label{font-weight:700}
 <main class="wrap" id="app">
 <header>
   <h1>★ Bingo de Noël ★</h1>
-  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><span class="small" style="color:var(--soft)">version 5</span><a href="bingo-carte.html?v=6" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><span class="small" style="color:var(--soft)">version 7</span><a href="bingo-carte.html?v=7" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
 </header>
 <section class="top">
   <div class="panel call" aria-live="polite">
@@ -246,6 +246,14 @@ twoStep($("wclear"),"Effacer la liste","Sûr? Clique encore",function(){st.win=[
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 render();
 })();
+</script>
+<p id="navinfo" style="text-align:center;color:#8a93ab;font-size:12px;margin:18px 0 0"></p>
+<script>
+(function(){try{var u=navigator.userAgent,b="Navigateur inconnu";
+if(/CriOS/.test(u))b="Chrome";else if(/FxiOS/.test(u))b="Firefox";else if(/EdgiOS/.test(u))b="Edge";else if(/Version\/[\d.]+.*Safari/.test(u))b="Safari";else if(/AppleWebKit/.test(u)&&!/Safari/.test(u))b="Fenêtre intégrée d'une app (pas un vrai navigateur)";
+var os=(u.match(/OS (\d+[_\d]*) like Mac/)||[])[1];var ipad=/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+var t=b+(os?" · iPadOS/iOS "+os.replace(/_/g,"."):"")+(ipad?" · iPad (mode bureau)":"");
+var el=document.getElementById("navinfo");if(el)el.textContent=t}catch(e){}})();
 </script>
 </body>
 </html>
