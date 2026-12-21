@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>window.addEventListener("error",function(e){try{var b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";document.body.appendChild(b)}b.textContent="Erreur : "+(e.message||e)+" (ligne "+(e.lineno||"?")+")"}catch(x){}});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo de Noël — l'appel</title>
 <meta name="claude:search" content="Appel au hasard pour un bingo de Noël en classe, à projeter au tableau. L'enseignant pige une lettre et un mot de Noël, le tableau B-I-N-G-O se colore, une voix peut lire le mot, et on peut vérifier une carte gagnante par son numéro.">
@@ -30,6 +31,8 @@ font-family:var(--font-display);font-weight:800;font-size:clamp(4rem,8vw,6rem);c
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 button,select,input{font:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-weight:700;min-height:52px;padding:8px 20px;border-radius:14px;border:2px solid var(--line);background:var(--page);color:var(--ink);cursor:pointer}
+button.spin{opacity:.6}
+#errbar{position:fixed;left:0;right:0;bottom:0;background:#c2352f;color:#fff;font:14px/1.4 system-ui;padding:8px 12px;z-index:20}
 button.main{background:var(--N);color:var(--on);border-color:var(--N);font-size:1.5rem;padding:10px 36px;min-height:64px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -82,7 +85,7 @@ label{font-weight:700}
 <main class="wrap" id="app">
 <header>
   <h1>★ Bingo de Noël ★</h1>
-  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><span class="small" style="color:var(--soft)">version 4</span><a href="bingo-carte.html?v=4" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><span class="small" style="color:var(--soft)">version 5</span><a href="bingo-carte.html?v=5" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
 </header>
 <section class="top">
   <div class="panel call" aria-live="polite">
@@ -160,7 +163,7 @@ function render(){
   if(last){cells[last].classList.add("last");var p=last.split("|");$("ball").textContent=p[0];$("ball").style.background=color(p[0]);$("word").textContent=p[1];}
   else{$("ball").textContent="?";$("ball").style.background="var(--line)";$("word").textContent="Prêts?";}
   $("count").textContent=st.pig.length+" / 40 mots pigés";
-  $("piger").disabled=st.pig.length>=40;$("annuler").disabled=!st.pig.length;
+  $("piger").disabled=st.pig.length>=40;if(st.pig.length<40)$("piger").removeAttribute("disabled");$("annuler").disabled=!st.pig.length;
   $("voix").textContent=st.voix?"🔊 Voix : oui":"🔇 Voix : non";$("voix").setAttribute("aria-pressed",st.voix?"true":"false");
   $("mode").value=st.mode;drawMode();renderWin();
 }
@@ -177,19 +180,21 @@ function piger(){unlockVoice();
   var now=Date.now();if(busyAt&&now-busyAt<2500)return;
   var rest=ALL.filter(function(k){return st.pig.indexOf(k)<0});if(!rest.length)return;
   var pick=rest[Math.floor(Math.random()*rest.length)];
-  st.pig.push(pick);save();busyAt=now;$("piger").disabled=true;
+  st.pig.push(pick);save();busyAt=now;$("piger").classList.add("spin");
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   var n=0,steps=reduce?0:10;clearTimeout(spinT);
-  function done(){busyAt=0;try{render();$("ball").classList.remove("flash");void $("ball").offsetWidth;$("ball").classList.add("flash")}catch(e){}
+  function done(){busyAt=0;$("piger").classList.remove("spin");try{render();$("ball").classList.remove("flash");void $("ball").offsetWidth;$("ball").classList.add("flash")}catch(e){}
     var p=pick.split("|");speak(p[0],p[1])}
   (function spin(){
     try{if(n<steps){var r=rest[Math.floor(Math.random()*rest.length)].split("|");$("ball").textContent=r[0];$("ball").style.background=color(r[0]);$("word").textContent=r[1];n++;spinT=setTimeout(spin,50+n*8);return;}}catch(e){}
     done();
   })();
 }
-window.addEventListener("pageshow",function(){busyAt=0;clearTimeout(spinT);render()});
+window.addEventListener("pageshow",function(){busyAt=0;clearTimeout(spinT);$("piger").classList.remove("spin");render()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){busyAt=0;render()}});
-$("piger").onclick=piger;
+var lastTouch=0;
+$("piger").addEventListener("touchend",function(e){e.preventDefault();lastTouch=Date.now();piger()},{passive:false});
+$("piger").addEventListener("click",function(){if(Date.now()-lastTouch<800)return;piger()});
 document.addEventListener("keydown",function(e){if(e.code==="Space"&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();piger()}});
 $("annuler").onclick=function(){st.pig.pop();save();render()};
 var armN=0;
