@@ -82,7 +82,7 @@ label{font-weight:700}
 <main class="wrap" id="app">
 <header>
   <h1>★ Bingo de Noël ★</h1>
-  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><a href="bingo-carte.html" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="count" id="count">0 / 40 mots pigés</div><span class="small" style="color:var(--soft)">version 4</span><a href="bingo-carte.html" style="color:var(--soft);font-weight:700">Carte des élèves →</a><button type="button" id="lock" style="min-height:40px;font-size:.9rem">🔒 Verrouiller</button></div>
 </header>
 <section class="top">
   <div class="panel call" aria-live="polite">
@@ -171,8 +171,9 @@ function speak(l,w){
   var ca=v.filter(function(x){return /CA/i.test(x.lang)});if(ca.length)u.voice=ca[0];else if(v.length)u.voice=v[0];
   speechSynthesis.speak(u)}catch(e){}
 }
-var busyAt=0,spinT=0;
-function piger(){
+var busyAt=0,spinT=0,unlocked=false;
+function unlockVoice(){if(unlocked||!st.voix||!("speechSynthesis" in window))return;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="fr-CA";speechSynthesis.speak(u);unlocked=true}catch(e){}}
+function piger(){unlockVoice();
   var now=Date.now();if(busyAt&&now-busyAt<2500)return;
   var rest=ALL.filter(function(k){return st.pig.indexOf(k)<0});if(!rest.length)return;
   var pick=rest[Math.floor(Math.random()*rest.length)];
@@ -180,7 +181,7 @@ function piger(){
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   var n=0,steps=reduce?0:10;clearTimeout(spinT);
   function done(){busyAt=0;try{render();$("ball").classList.remove("flash");void $("ball").offsetWidth;$("ball").classList.add("flash")}catch(e){}
-    var p=pick.split("|");setTimeout(function(){speak(p[0],p[1])},30)}
+    var p=pick.split("|");speak(p[0],p[1])}
   (function spin(){
     try{if(n<steps){var r=rest[Math.floor(Math.random()*rest.length)].split("|");$("ball").textContent=r[0];$("ball").style.background=color(r[0]);$("word").textContent=r[1];n++;spinT=setTimeout(spin,50+n*8);return;}}catch(e){}
     done();
@@ -194,7 +195,7 @@ $("annuler").onclick=function(){st.pig.pop();save();render()};
 var armN=0;
 function twoStep(btn,label,ask,fn){var t=0;btn.onclick=function(){if(btn.dataset.arm){clearTimeout(t);delete btn.dataset.arm;btn.textContent=label;fn();return}btn.dataset.arm="1";btn.textContent=ask;t=setTimeout(function(){delete btn.dataset.arm;btn.textContent=label},3000)}}
 twoStep($("nouvelle"),"Nouvelle partie","Sûr? Clique encore",function(){st.pig=[];save();render();$("vc").innerHTML="";$("res").textContent=""});
-$("voix").onclick=function(){st.voix=!st.voix;save();render()};
+$("voix").onclick=function(){st.voix=!st.voix;unlocked=false;unlockVoice();save();render()};
 // modes
 var PAT={ligne:{n:"Une ligne",c:[10,11,12,13,14]},coins:{n:"Les 4 coins",c:[0,4,20,24]},x:{n:"Un X",c:[0,6,12,18,24,4,8,16,20]},pleine:{n:"La carte pleine",c:Array.from({length:25},function(_,i){return i})}};
 function drawMode(){var p=PAT[st.mode];$("modename").textContent=p.n;var h="";for(var i=0;i<25;i++)h+='<i class="'+(p.c.indexOf(i)>=0?"f":"")+'"></i>';$("pat").innerHTML=h}
