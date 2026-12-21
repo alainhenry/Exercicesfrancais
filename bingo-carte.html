@@ -37,8 +37,10 @@ font-weight:700;font-size:clamp(.8rem,2.6vw,1.15rem);line-height:1.1;padding:4px
 .c.free{background:var(--ink);color:var(--page);cursor:default;font-size:clamp(.7rem,2vw,.9rem)}
 .c.free b{display:block;font-size:clamp(1.8rem,6vw,2.6rem);color:#ffd23f;line-height:1}
 .pats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.pt{border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:700;color:var(--soft);display:grid;gap:4px;justify-items:center}
-.pt.ok{background:var(--I);color:var(--on);border-color:transparent}
+.pt{font:inherit;border:3px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:700;color:var(--soft);background:var(--page);display:grid;gap:4px;justify-items:center;cursor:pointer;min-height:64px}
+.pt.sel{border-color:var(--ink);color:var(--ink);background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.pt.ok{background:var(--I);color:var(--on);border-color:var(--ink)}
+.playing{font-weight:700;margin:0}
 .mini{display:grid;grid-template-columns:repeat(5,9px);gap:2px}
 .mini i{width:9px;height:9px;border-radius:2px;border:1.5px solid currentColor}
 .mini i.f{background:currentColor}
@@ -63,7 +65,8 @@ font-weight:700;font-size:clamp(.8rem,2.6vw,1.15rem);line-height:1.1;padding:4px
     <div class="head"><span style="font-weight:700">Touche un mot quand M. Alain l'appelle.</span><span class="cardno" id="cardno"></span></div>
     <div class="grid" id="grid"></div>
     <div class="msg" id="msg" aria-live="polite"></div>
-    <div class="pats" id="pats"></div>
+    <p class="playing" id="playing"></p>
+    <div class="pats" id="pats" role="radiogroup" aria-label="Type de partie"></div>
   </div>
   <div class="tools">
     <button type="button" id="clear">Effacer mes étoiles</button>
@@ -81,7 +84,7 @@ font-weight:700;font-size:clamp(.8rem,2.6vw,1.15rem);line-height:1.1;padding:4px
 {
 const DATA={"groupes": {"B": ["sapin", "étoile", "guirlande", "boule", "bougie", "lumières", "couronne", "houx"], "I": ["père Noël", "renne", "lutin", "ange", "bonhomme de neige", "famille", "chorale", "traîneau"], "N": ["neige", "flocon", "glaçon", "hiver", "patins", "glissade", "tuque", "mitaine"], "G": ["biscuit", "chocolat", "pain d'épice", "lait", "réveillon", "canne de Noël", "cheminée", "cloche"], "O": ["cadeau", "ruban", "emballage", "carte", "souhait", "bas de Noël", "vacances", "foulard"]}, "cartes": [[["sapin", "boule", "guirlande", "bougie", "houx"], ["famille", "bonhomme de neige", "chorale", "ange", "lutin"], ["glissade", "patins", "flocon", "tuque"], ["lait", "canne de Noël", "réveillon", "cloche", "biscuit"], ["souhait", "ruban", "foulard", "emballage", "carte"]], [["lumières", "couronne", "houx", "étoile", "guirlande"], ["lutin", "père Noël", "bonhomme de neige", "famille", "ange"], ["neige", "glissade", "flocon", "glaçon"], ["cloche", "réveillon", "biscuit", "pain d'épice", "cheminée"], ["vacances", "foulard", "bas de Noël", "emballage", "souhait"]], [["étoile", "lumières", "sapin", "guirlande", "couronne"], ["chorale", "renne", "traîneau", "ange", "père Noël"], ["glaçon", "neige", "hiver", "flocon"], ["chocolat", "canne de Noël", "cloche", "réveillon", "lait"], ["emballage", "souhait", "foulard", "cadeau", "bas de Noël"]], [["sapin", "bougie", "houx", "couronne", "étoile"], ["renne", "bonhomme de neige", "père Noël", "chorale", "lutin"], ["glaçon", "hiver", "tuque", "flocon"], ["pain d'épice", "lait", "biscuit", "cloche", "réveillon"], ["ruban", "foulard", "carte", "vacances", "souhait"]], [["sapin", "bougie", "étoile", "boule", "guirlande"], ["traîneau", "famille", "bonhomme de neige", "lutin", "chorale"], ["neige", "hiver", "flocon", "glissade"], ["lait", "chocolat", "cloche", "pain d'épice", "réveillon"], ["ruban", "foulard", "bas de Noël", "souhait", "cadeau"]], [["bougie", "boule", "sapin", "lumières", "étoile"], ["traîneau", "famille", "renne", "chorale", "ange"], ["glissade", "patins", "flocon", "mitaine"], ["biscuit", "pain d'épice", "cloche", "réveillon", "lait"], ["cadeau", "vacances", "bas de Noël", "emballage", "souhait"]], [["houx", "boule", "lumières", "couronne", "bougie"], ["chorale", "lutin", "traîneau", "ange", "bonhomme de neige"], ["neige", "mitaine", "flocon", "hiver"], ["pain d'épice", "réveillon", "biscuit", "chocolat", "canne de Noël"], ["cadeau", "emballage", "foulard", "souhait", "carte"]], [["houx", "sapin", "lumières", "guirlande", "boule"], ["père Noël", "bonhomme de neige", "ange", "chorale", "famille"], ["glaçon", "neige", "mitaine", "hiver"], ["chocolat", "lait", "cloche", "réveillon", "biscuit"], ["ruban", "souhait", "vacances", "cadeau", "carte"]], [["lumières", "sapin", "boule", "guirlande", "étoile"], ["lutin", "chorale", "père Noël", "famille", "ange"], ["glissade", "glaçon", "neige", "hiver"], ["cheminée", "pain d'épice", "biscuit", "réveillon", "lait"], ["ruban", "vacances", "foulard", "carte", "cadeau"]], [["couronne", "lumières", "bougie", "sapin", "houx"], ["père Noël", "famille", "renne", "bonhomme de neige", "ange"], ["hiver", "neige", "glaçon", "glissade"], ["cheminée", "biscuit", "lait", "chocolat", "canne de Noël"], ["emballage", "vacances", "ruban", "souhait", "foulard"]], [["houx", "bougie", "guirlande", "couronne", "étoile"], ["famille", "renne", "bonhomme de neige", "lutin", "traîneau"], ["hiver", "mitaine", "glissade", "patins"], ["cloche", "cheminée", "lait", "biscuit", "canne de Noël"], ["cadeau", "vacances", "emballage", "ruban", "souhait"]], [["couronne", "boule", "sapin", "bougie", "houx"], ["père Noël", "traîneau", "lutin", "ange", "chorale"], ["tuque", "mitaine", "hiver", "glaçon"], ["réveillon", "cheminée", "cloche", "pain d'épice", "lait"], ["ruban", "foulard", "emballage", "vacances", "souhait"]], [["étoile", "boule", "sapin", "lumières", "houx"], ["ange", "renne", "lutin", "bonhomme de neige", "père Noël"], ["glissade", "mitaine", "flocon", "neige"], ["lait", "pain d'épice", "cheminée", "canne de Noël", "réveillon"], ["bas de Noël", "cadeau", "emballage", "ruban", "souhait"]], [["guirlande", "boule", "bougie", "sapin", "étoile"], ["traîneau", "bonhomme de neige", "lutin", "famille", "chorale"], ["glaçon", "flocon", "neige", "glissade"], ["cheminée", "biscuit", "réveillon", "canne de Noël", "lait"], ["vacances", "cadeau", "emballage", "foulard", "souhait"]], [["étoile", "guirlande", "lumières", "couronne", "bougie"], ["père Noël", "traîneau", "bonhomme de neige", "ange", "famille"], ["patins", "neige", "flocon", "glissade"], ["lait", "cheminée", "cloche", "réveillon", "canne de Noël"], ["carte", "cadeau", "bas de Noël", "vacances", "ruban"]], [["sapin", "guirlande", "couronne", "lumières", "étoile"], ["traîneau", "renne", "famille", "ange", "lutin"], ["mitaine", "flocon", "patins", "glaçon"], ["biscuit", "lait", "cloche", "cheminée", "réveillon"], ["carte", "cadeau", "emballage", "ruban", "bas de Noël"]], [["couronne", "étoile", "bougie", "boule", "houx"], ["père Noël", "renne", "famille", "bonhomme de neige", "ange"], ["flocon", "glissade", "hiver", "mitaine"], ["pain d'épice", "biscuit", "réveillon", "canne de Noël", "lait"], ["carte", "bas de Noël", "vacances", "souhait", "cadeau"]], [["guirlande", "houx", "sapin", "étoile", "boule"], ["renne", "chorale", "père Noël", "bonhomme de neige", "famille"], ["glissade", "hiver", "mitaine", "patins"], ["canne de Noël", "cheminée", "réveillon", "cloche", "pain d'épice"], ["carte", "ruban", "souhait", "cadeau", "foulard"]], [["étoile", "bougie", "lumières", "sapin", "couronne"], ["lutin", "chorale", "bonhomme de neige", "renne", "famille"], ["patins", "flocon", "glissade", "hiver"], ["lait", "canne de Noël", "cloche", "chocolat", "pain d'épice"], ["vacances", "ruban", "emballage", "souhait", "foulard"]], [["sapin", "bougie", "boule", "houx", "lumières"], ["ange", "famille", "traîneau", "père Noël", "renne"], ["hiver", "glaçon", "patins", "flocon"], ["canne de Noël", "biscuit", "réveillon", "pain d'épice", "lait"], ["emballage", "vacances", "souhait", "carte", "cadeau"]]]};
 const L="BINGO",CARTES=DATA.cartes,KEY="bingoNoelCarte";
-let st={n:0,v:1,m:[]};
+let st={n:0,v:1,m:[],mode:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.n){st=s;st.v=st.v||1}}catch(e){}
 function cardFor(n,v){if(v<=1)return CARTES[n-1];let a=(n*7919+v*104729)>>>0;const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
 return [..."BINGO"].map(l=>{const g=DATA.groupes[l].slice();for(let i=g.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[g[i],g[j]]=[g[j],g[i]]}return g.slice(0,l==="N"?4:5)})}
@@ -92,7 +95,7 @@ const PATS=[["Une ligne",null],["4 coins",[0,4,20,24]],["Un X",[0,6,12,18,24,4,8
 const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(k=>i*5+k));LINES.push([0,1,2,3,4].map(r=>r*5+i))}LINES.push([0,6,12,18,24],[4,8,12,16,20]);
 const word=(n,idx)=>{const r=Math.floor(idx/5),k=idx%5,l=L[k];if(l==="N"&&r===2)return null;const c=cardFor(n,st.v)[k];return c[(l==="N"&&r>2)?r-1:r]};
 $("nums").innerHTML=CARTES.map((_,i)=>`<button type="button" data-n="${i+1}">${i+1}</button>`).join("");
-$("nums").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st={n:+b.dataset.n,v:1,m:[]};save();show()});
+$("nums").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st={n:+b.dataset.n,v:1,m:[],mode:st.mode||0};save();show()});
 function has(i){return i===12||st.m.includes(i)}
 function show(){
   if(!st.n){$("pick").hidden=false;$("game").hidden=true;return}
@@ -103,10 +106,13 @@ function show(){
   $("grid").innerHTML=h;check();
 }
 function check(){
-  const ok=[LINES.some(l=>l.every(has)),...PATS.slice(1).map(p=>p[1].every(has))];
-  $("pats").innerHTML=PATS.map((p,j)=>{const cells=p[1]||[10,11,12,13,14];return `<div class="pt${ok[j]?" ok":""}"><span class="mini">${[...Array(25).keys()].map(i=>`<i class="${cells.includes(i)?"f":""}"></i>`).join("")}</span>${p[0]}${ok[j]?" ✓":""}</div>`}).join("");
-  const any=ok.some(Boolean);$("msg").textContent=any?"BINGO? Lève la main!":"";$("msg").className="msg"+(any?" win":"");
+  const m=st.mode||0,p=PATS[m];
+  const ok=m===0?LINES.some(l=>l.every(has)):p[1].every(has);
+  $("playing").textContent="Type de partie : "+p[0]+" — touche celui que M. Alain annonce.";
+  $("pats").innerHTML=PATS.map((q,j)=>{const cells=q[1]||[10,11,12,13,14];const sel=j===m;return `<button type="button" role="radio" aria-checked="${sel}" data-p="${j}" class="pt${sel?" sel":""}${sel&&ok?" ok":""}"><span class="mini">${[...Array(25).keys()].map(i=>`<i class="${cells.includes(i)?"f":""}"></i>`).join("")}</span>${q[0]}${sel&&ok?" ✓":""}</button>`}).join("");
+  $("msg").textContent=ok?"BINGO! Lève la main!":"";$("msg").className="msg"+(ok?" win":"");
 }
+$("pats").addEventListener("click",e=>{const b=e.target.closest("button.pt");if(!b)return;st.mode=+b.dataset.p;save();check()});
 $("grid").addEventListener("click",e=>{const b=e.target.closest("button.c");if(!b)return;const i=+b.dataset.i;
   st.m=st.m.includes(i)?st.m.filter(x=>x!==i):[...st.m,i];save();b.classList.toggle("m");b.setAttribute("aria-pressed",st.m.includes(i));check()});
 function twoStep(btn,label,ask,fn){let t=0;btn.onclick=()=>{if(btn.dataset.arm){clearTimeout(t);delete btn.dataset.arm;btn.textContent=label;fn();return}btn.dataset.arm="1";btn.textContent=ask;t=setTimeout(()=>{delete btn.dataset.arm;btn.textContent=label},3000)}}
