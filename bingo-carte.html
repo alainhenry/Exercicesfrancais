@@ -59,7 +59,7 @@ font-weight:700;font-size:clamp(.8rem,2.6vw,1.15rem);line-height:1.1;padding:4px
 <main class="wrap">
 <a class="back" href="index.html">← Les défis de la classe</a>
 <h1 id="titre">★ Ma carte de bingo</h1>
-<p style="margin:-8px 0 0;color:var(--soft);font-size:.8rem">version 10</p>
+<p style="margin:-8px 0 0;color:var(--soft);font-size:.8rem">version 11</p>
 <section class="panel pick" id="pick">
   <p style="margin:0;font-weight:700">Quel bingo?</p>
   <div class="themes" id="themes"></div>
@@ -84,7 +84,7 @@ font-weight:700;font-size:clamp(.8rem,2.6vw,1.15rem);line-height:1.1;padding:4px
 </section>
 <section class="panel" style="display:grid;gap:6px;border-style:dashed">
   <span style="font-weight:700;color:var(--soft);font-size:.9rem">À l'attention de l'enseignant</span>
-  <a href="bingo.html?v=10" style="font-weight:700;color:var(--ink);font-size:1.1rem">Page d'appel du bingo (code requis) →</a>
+  <a href="bingo.html?v=11" style="font-weight:700;color:var(--ink);font-size:1.1rem">Page d'appel du bingo (code requis) →</a>
 </section>
 </main>
 <script>
@@ -92,7 +92,7 @@ font-weight:700;font-size:clamp(.8rem,2.6vw,1.15rem);line-height:1.1;padding:4px
 "use strict";
 const THEMES={"noel": {"titre": "Bingo de Noël", "nom": "Noël", "groupes": {"B": ["sapin", "étoile", "guirlande", "boule", "bougie", "lumières", "couronne", "houx", "gui", "ornement", "décoration", "lanterne", "crèche", "vitrine", "sapinage"], "I": ["père Noël", "mère Noël", "renne", "lutin", "ange", "bonhomme de neige", "famille", "chorale", "traîneau", "fée des étoiles", "ours polaire", "grand-papa", "grand-maman", "cousine", "invité"], "N": ["neige", "flocon", "glaçon", "hiver", "patins", "glissade", "tuque", "mitaine", "foulard", "bottes", "manteau", "tempête", "froid", "luge", "pelle"], "G": ["biscuit", "chocolat", "pain d'épice", "lait", "réveillon", "canne de Noël", "dinde", "tourtière", "bûche", "tarte au sucre", "atoca", "guimauve", "clémentine", "beigne", "jambon"], "O": ["cadeau", "ruban", "emballage", "carte", "souhait", "bas de Noël", "vacances", "cloche", "cheminée", "minuit", "musique", "chanson", "jouet", "surprise", "fête"]}}, "halloween": {"titre": "Bingo d'Halloween", "nom": "Halloween", "groupes": {"B": ["sorcière", "fantôme", "vampire", "momie", "squelette", "zombie", "monstre", "loup-garou", "pirate", "princesse", "sorcier", "chevalier", "magicien", "dragon", "extraterrestre"], "I": ["chat noir", "chauve-souris", "araignée", "hibou", "corbeau", "rat", "serpent", "crapaud", "loup", "chouette", "ver de terre", "mille-pattes", "scorpion", "souris", "limace"], "N": ["citrouille", "toile d'araignée", "cimetière", "château", "maison hantée", "lune", "nuit", "brouillard", "chandelle", "lanterne", "pierre tombale", "grenier", "cave", "forêt", "ombre"], "G": ["bonbon", "friandise", "sucette", "chocolat", "réglisse", "caramel", "gomme", "pomme", "chaudron", "balai", "potion", "baguette", "chapeau pointu", "masque", "sac à bonbons"], "O": ["costume", "déguisement", "maquillage", "frisson", "peur", "cri", "hurlement", "grimace", "mystère", "sortilège", "formule magique", "porte-à-porte", "fête", "défilé", "octobre"]}}, "valentin": {"titre": "Bingo de la Saint-Valentin", "nom": "Saint-Valentin", "groupes": {"B": ["cœur", "flèche", "cupidon", "rose", "ruban", "bouquet", "fleur", "papillon", "ballon", "étoile", "arc-en-ciel", "nuage", "licorne", "perle", "diamant"], "I": ["ami", "amie", "famille", "maman", "papa", "grand-maman", "grand-papa", "frère", "sœur", "voisin", "enseignant", "classe", "chat", "chien", "ourson"], "N": ["amitié", "amour", "bonheur", "joie", "gentillesse", "sourire", "câlin", "bisou", "rire", "partage", "merci", "respect", "douceur", "tendresse", "confiance"], "G": ["chocolat", "bonbon", "biscuit", "petit gâteau", "gâteau", "fraise", "framboise", "cerise", "crème glacée", "guimauve", "beigne", "tarte", "barbe à papa", "sucette", "pomme d'amour"], "O": ["carte", "lettre", "message", "enveloppe", "cadeau", "surprise", "poème", "dessin", "collant", "brillants", "rouge", "mauve", "février", "fête", "danse"]}}, "finannee": {"titre": "Bingo de fin d'année", "nom": "Fin d'année", "groupes": {"B": ["soleil", "plage", "sable", "mer", "vague", "lac", "piscine", "rivière", "coquillage", "nuage", "arc-en-ciel", "fleur", "papillon", "arbre", "montagne"], "I": ["vélo", "baignade", "camping", "pique-nique", "randonnée", "pêche", "kayak", "soccer", "baseball", "trottinette", "planche à roulettes", "corde à danser", "ballon", "frisbee", "cerf-volant"], "N": ["maillot", "lunettes de soleil", "chapeau", "casquette", "sandales", "crème solaire", "serviette", "parasol", "glacière", "tente", "sac à dos", "bouée", "seau", "pelle", "gourde"], "G": ["crème glacée", "popsicle", "limonade", "melon d'eau", "fraises", "bleuets", "hot-dog", "hamburger", "guimauve", "maïs", "barbe à papa", "sorbet", "jus", "pizza", "croustilles"], "O": ["diplôme", "bulletin", "vacances", "juin", "été", "au revoir", "souvenirs", "amis", "fête", "spectacle", "album", "photo", "année prochaine", "récréation", "liberté"]}}};
 let TH="noel";try{const qt=(location.search.match(/[?&]t=([a-z]+)/)||[])[1];if(qt&&THEMES[qt]){TH=qt;localStorage.setItem("bingoThemeEleve",qt)}else{const lt=localStorage.getItem("bingoThemeEleve");if(lt&&THEMES[lt])TH=lt}}catch(e){}
-const DATA={groupes:THEMES[TH].groupes,nb:20};
+const DATA={groupes:THEMES[TH].groupes,nb:26};
 const L="BINGO",NB=DATA.nb,KEY="bingoCarte_"+TH;
 let st={n:0,v:1,m:[],mode:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.n){st=s;st.v=st.v||1}}catch(e){}
@@ -109,7 +109,7 @@ function onTap(el,fn){el.addEventListener("touchend",e=>{const b=e.target.closes
   el.addEventListener("click",e=>{if(Date.now()-lastT<800)return;const b=e.target.closest("button");if(b)fn(b)})}
 $("titre").textContent="★ Ma carte — "+THEMES[TH].titre;document.title="Ma carte — "+THEMES[TH].titre;
 $("themes").innerHTML=Object.keys(THEMES).map(k=>`<button type="button" data-t="${k}" class="${k===TH?"on":""}">${THEMES[k].nom}</button>`).join("");
-onTap($("themes"),b=>{try{localStorage.setItem("bingoThemeEleve",b.dataset.t)}catch(e){}location.href=location.pathname+"?v=10&t="+b.dataset.t});
+onTap($("themes"),b=>{try{localStorage.setItem("bingoThemeEleve",b.dataset.t)}catch(e){}location.href=location.pathname+"?v=11&t="+b.dataset.t});
 $("nums").innerHTML=Array.from({length:NB}).map((_,i)=>`<button type="button" data-n="${i+1}">${i+1}</button>`).join("");
 onTap($("nums"),b=>{st={n:+b.dataset.n,v:1,m:[],mode:st.mode||0};save();show()});
 function has(i){return i===12||st.m.includes(i)}
