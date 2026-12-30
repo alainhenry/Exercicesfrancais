@@ -26,7 +26,7 @@ button{cursor:pointer}
 .front{background-size:cover}
 .layer.whole .front{background-size:contain}
 .layer.cover .back{display:none}
-#shade{background:rgba(0,0,0,.14);pointer-events:none}
+#shade{background:rgba(0,0,0,.14);background:linear-gradient(rgba(0,0,0,.14) 50%,rgba(6,12,18,.68));pointer-events:none}
 /* widgets */
 .w{position:absolute;white-space:nowrap;padding:.5em .7em;border-radius:.5em;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.45)}
 .cards .w{background:rgba(10,18,23,.58);text-shadow:none}
@@ -50,6 +50,10 @@ button{cursor:pointer}
 .cal td,.cal th{width:2em;height:1.75em;text-align:center;padding:0;font-weight:400}
 .cal th{color:#ffd07a}
 .cal .now{background:#ffd07a;color:#14201f;border-radius:.3em;font-weight:700;text-shadow:none}
+.thought{white-space:normal;width:17em;font-size:1.4em;line-height:1.35}
+.who{font-size:.8em;color:#ffd07a;margin-top:.35em}
+.sunr td{padding:0 .3em 0 0;font-size:1.15em;vertical-align:middle}
+.th.sel{outline:3px solid #ffd07a}
 .note{white-space:pre-wrap;max-width:20em;font-size:1.5em;line-height:1.3}
 .w .mini{border:0;background:rgba(255,255,255,.22);border-radius:.4em;padding:.45em .7em;margin:.4em .3em 0 0;min-height:40px}
 .small{font-size:.85em}
@@ -110,13 +114,15 @@ function p2(n){return (n<10?'0':'')+n;}
 function tap(el,fn){el.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();fn(e);};}
 var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-var NOMS={clock:'Heure',dial:'Horloge à aiguilles',date:'Date',weather:'Météo',alarm:'Prochain réveil',calendar:'Calendrier du mois',count:'Compte à rebours',timer:'Minuterie',note:'Note'};
-var ORDRE=['clock','dial','date','weather','alarm','calendar','count','timer','note'];
+var NOMS={clock:'Heure',dial:'Horloge à aiguilles',date:'Date',weather:'Météo',alarm:'Prochain réveil',calendar:'Calendrier du mois',count:'Compte à rebours',timer:'Minuterie',note:'Note',thought:'Pensée du jour',sun:'Lever et coucher du soleil'};
+var ORDRE=['clock','dial','date','weather','sun','thought','alarm','calendar','count','timer','note'];
 
 /* ---------- réglages ---------- */
 var S={
   w:{clock:{on:1,x:.02,y:.97,z:1.4},dial:{on:0,x:.5,y:.5,z:1},date:{on:1,x:.02,y:.77,z:1.15},weather:{on:1,x:.98,y:.03,z:1},
-     alarm:{on:0,x:.98,y:.5,z:1},calendar:{on:0,x:.98,y:.95,z:1},count:{on:0,x:.02,y:.25,z:1},timer:{on:0,x:.5,y:.97,z:1},note:{on:0,x:.02,y:.03,z:1}},
+     alarm:{on:0,x:.98,y:.62,z:1},calendar:{on:0,x:.4,y:.03,z:1},count:{on:0,x:.02,y:.25,z:1},timer:{on:0,x:.5,y:.97,z:1},note:{on:0,x:.02,y:.03,z:1},
+     thought:{on:1,x:.98,y:.97,z:1},sun:{on:1,x:.98,y:.46,z:1}},
+  src:'photos',season:'auto',pin:null,skip:0,
   every:30,order:'random',fit:'auto',cards:0,sec:0,
   city:{n:'Drummondville',a:45.8834,o:-72.4825},
   alarms:[{on:0,t:'06:30',d:[0,1,1,1,1,1,0]},{on:0,t:'08:00',d:[1,0,0,0,0,0,1]}],vol:.7,
@@ -223,13 +229,83 @@ function importFiles(files,say){
 }
 
 /* ---------- défilement ---------- */
-var FONDS=['linear-gradient(170deg,#16324a 0%,#3f6d80 48%,#d99a6c 78%,#5a3b42 100%)','linear-gradient(165deg,#0f2b2e 0%,#2f6a5d 55%,#a9bf86 100%)','linear-gradient(175deg,#1d2450 0%,#5b4a80 50%,#cf7f7a 85%,#f0b98a 100%)','linear-gradient(170deg,#20384a 0%,#7197a8 60%,#dbe4e2 100%)'];
-var cur=0,idx=-1,bag=[],slideT=null,showing=null;
-function nextId(){
-  if(S.order!=='random'){idx=(idx+1)%ids.length;return ids[idx];}
-  if(!bag.length){bag=ids.slice();for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=bag[i];bag[i]=bag[j];bag[j]=t;}
-    if(bag.length>1&&bag[bag.length-1]===showing)bag.unshift(bag.pop());}
-  return bag.pop();
+/* Paysages dessinés par la page : trois par saison. */
+var SCN={};
+function saison(d){
+  if(S.season!=='auto')return S.season;
+  var k=(d.getMonth()+1)*100+d.getDate();
+  return k<320||k>=1221?'hiver':k<621?'printemps':k<922?'ete':'automne';
+}
+function scene(sn,n){
+  var key=sn+n;if(SCN[key])return SCN[key];
+  var sd=n*97+sn.length*31+sn.charCodeAt(0),o='',i;
+  function R(a,b){sd=(sd*16807+11)%2147483647;return a+(sd/2147483647)*(b-a);}
+  for(i=0;i<5;i++)R(0,1);
+  function f(x){return Math.round(x*10)/10;}
+  function sky(c){var h='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">',i;for(i=0;i<c.length;i++)h+='<stop offset="'+i/(c.length-1)+'" stop-color="'+c[i]+'"/>';
+    o+=h+'</linearGradient></defs><rect width="1600" height="1000" fill="url(#g)"/>';}
+  function orb(x,y,r,c){for(var i=4;i>0;i--)o+='<circle cx="'+x+'" cy="'+y+'" r="'+r*(1+i*.55)+'" fill="'+c+'" opacity=".08"/>';o+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';}
+  /* colline : renvoie une fonction hauteur(x) */
+  function hill(y,amp,c,jag){jag=jag||0;
+    var a=R(0,6),b=R(0,6),k=R(.8,1.4),x,d='M0 1000',h;
+    var t=[],i;for(i=0;i<=20;i++)t.push(R(-1,1));
+    h=function(x){var q=x/80,m=Math.floor(q),u=q-m,j=jag?(t[m%21]*(1-u)+t[(m+1)%21]*u):0;return y-amp*(.55*Math.sin(a+x*k/330)+.3*Math.sin(b+x*k/140)*(jag?.3:.6))-j*jag;};
+    for(x=0;x<=1600;x+=jag?80:20)d+='L'+x+' '+f(h(x));
+    o+='<path d="'+d+'L1600 1000z" fill="'+c+'"/>';return h;
+  }
+  function fir(x,y,h,c,w){
+    var i,d='',t;for(i=0;i<4;i++){t=y-h+i*h*.2;d+='M'+f(x)+' '+f(t)+'l'+f(-h*(.12+i*.055))+' '+f(h*.34)+'h'+f(2*h*(.12+i*.055))+'z';}
+    o+='<rect x="'+f(x-h*.025)+'" y="'+f(y-h*.1)+'" width="'+f(h*.05)+'" height="'+f(h*.14)+'" fill="#3a2c28"/><path d="'+d+'" fill="'+c+'"/>';
+    if(w){d='';for(i=0;i<4;i++){t=y-h+i*h*.2;d+='M'+f(x)+' '+f(t)+'l'+f(-h*(.05+i*.02))+' '+f(h*.14)+'l'+f(h*(.05+i*.02))+' '+f(-h*.03)+'l'+f(h*(.05+i*.02))+' '+f(h*.03)+'z';}o+='<path d="'+d+'" fill="'+w+'"/>';}
+  }
+  function firs(h,m,a,b,c,w){for(var i=0;i<m;i++){var x=(i+R(.1,.9))*1600/m;fir(x,h(x)+8,R(a,b),c,w);}}
+  function tree(x,y,h,cs){
+    var i,q;o+='<path d="M'+f(x-h*.035)+' '+f(y)+'L'+f(x-h*.015)+' '+f(y-h*.6)+'h'+f(h*.03)+'L'+f(x+h*.035)+' '+f(y)+'z" fill="#4a332c"/>';
+    for(i=0;i<16;i++){q=i*2.4;o+='<circle cx="'+f(x+Math.cos(q)*h*.055*Math.sqrt(i)*1.25)+'" cy="'+f(y-h*.68+Math.sin(q)*h*.05*Math.sqrt(i)*1.15)+'" r="'+f(h*R(.11,.16))+'" fill="'+cs[i%cs.length]+'"/>';}
+  }
+  function trees(h,m,a,b,cs){for(var i=0;i<m;i++){var x=(i+R(.1,.9))*1600/m;tree(x,h(x)+8,R(a,b),cs);}}
+  function dots(m,y1,y2,a,b,c,op){for(var i=0;i<m;i++)o+='<circle cx="'+f(R(0,1600))+'" cy="'+f(R(y1,y2))+'" r="'+f(R(a,b))+'" fill="'+(typeof c==='string'?c:c[i%c.length])+'" opacity="'+f(R(op*.5,op))+'"/>';}
+  function cloud(x,y,k,c){o+='<g transform="translate('+x+','+y+') scale('+k+')" fill="'+c+'"><circle cx="0" cy="0" r="34"/><circle cx="42" cy="-18" r="46"/><circle cx="96" cy="-6" r="38"/><rect x="-34" y="-2" width="168" height="36" rx="18"/></g>';}
+  function lake(y,c,l){o+='<rect y="'+y+'" width="1600" height="'+(1000-y)+'" fill="'+c+'"/>';for(var i=0;i<34;i++){var v=R(0,1);o+='<rect x="'+f(R(-50,1500))+'" y="'+f(y+8+v*(990-y))+'" width="'+f(R(60,260))+'" height="'+f(2+v*4)+'" rx="2" fill="'+l+'" opacity=".22"/>';}}
+  function flowers(h,m,cs){for(var i=0;i<m;i++){var x=R(0,1600),v=R(0,1),y=h(x)+25+v*(985-h(x)),q=5+v*9;o+='<path d="M'+f(x)+' '+f(y)+'v'+f(q*3)+'" stroke="#2f6b3a" stroke-width="'+f(1.5+v*2)+'"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(q)+'" fill="'+cs[i%cs.length]+'"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(q*.35)+'" fill="#ffe08a"/>';}}
+  var h;
+  if(sn==='hiver'){
+    if(n===0){sky(['#1c2b52','#5a6796','#e2a9a4','#f6d8bd']);orb(1080,560,46,'#fff1d6');hill(620,60,'#8b93b8',46);h=hill(700,40,'#b9c3dc');firs(h,26,60,110,'#4b5f80','#dfe7f3');h=hill(800,36,'#dbe4f2');firs(h,13,130,220,'#2d4460','#f4f8fd');hill(930,26,'#f5f8fd');dots(110,0,1000,1.5,5,'#ffffff',.9);}
+    else if(n===1){sky(['#071425','#0e3040','#1d5a5c','#3c7f78']);dots(130,0,560,.8,2.2,'#ffffff',.9);
+      for(i=0;i<3;i++)o+='<path d="M-50 '+(330+i*70)+'C300 '+(120+i*60)+' 560 '+(430+i*40)+' 880 '+(230+i*60)+'S1400 '+(120+i*70)+' 1700 '+(300+i*40)+'V'+(190+i*40)+'C1400 '+(10+i*50)+' 1200 '+(90+i*50)+' 880 '+(110+i*50)+'S320 '+(20+i*40)+' -50 '+(200+i*50)+'z" fill="'+['#58e0a5','#7fd6d8','#8f8be0'][i]+'" opacity=".2"/>';
+      hill(700,70,'#24505a',60);h=hill(800,30,'#7fa7b3');firs(h,30,90,190,'#0c2530');hill(900,24,'#b8d3da');}
+    else{sky(['#6fa9d6','#a9cfe8','#e4f1f8']);orb(330,210,50,'#fff6dc');cloud(980,210,1.3,'#ffffff');cloud(640,140,.8,'#f6fbff');hill(560,80,'#a8c3da',70);h=hill(690,46,'#cfdfec');firs(h,22,60,120,'#5d8093','#ffffff');
+      h=hill(810,34,'#e8f0f7');firs(h,7,170,250,'#2f5c5c','#ffffff');
+      o+='<g transform="translate(1010,700)"><path d="M150-40v-60h26v80z" fill="#6b4a40"/><rect y="20" width="200" height="110" fill="#8a4f3a"/><path d="M-26 26L100-62 226 26z" fill="#fdfeff"/><rect x="28" y="52" width="44" height="40" fill="#ffd98a"/><rect x="120" y="50" width="42" height="80" fill="#5a3226"/></g>';hill(915,24,'#fbfdff');}
+  }else if(sn==='printemps'){
+    if(n===0){sky(['#8cc5e6','#cbe6ef','#fbeee6']);orb(1230,230,48,'#fff7df');cloud(250,190,1.2,'#ffffff');cloud(760,120,.8,'#ffffff');hill(600,60,'#a9cfc0',36);hill(700,44,'#8fc48d');h=hill(800,34,'#6fb068');trees(h,6,240,330,['#f7c4d4','#f3a9c1','#fbdbe5']);dots(70,500,980,3,6,['#f7c4d4','#ffffff'],.9);}
+    else if(n===1){sky(['#f3b7a0','#f9d9b5','#fdf0d8']);orb(520,500,60,'#fff4d2');hill(600,70,'#c2b4b8',50);hill(690,40,'#97b795');h=hill(770,30,'#69a35c');trees(h,5,110,170,['#9ccc6b','#7fb857','#b7da85']);flowers(h,130,['#e8505b','#f6b93b','#f58fb0','#ffffff','#a86bd1']);}
+    else{sky(['#7fb0cf','#bcd9e3','#eaf3ea']);hill(560,90,'#8fb0bd',80);h=hill(650,40,'#7fae86');trees(h,17,80,130,['#b5d987','#93c566','#d6e9a4']);lake(720,'#8fc3d3','#ffffff');h=hill(940,24,'#5f9e55');flowers(h,34,['#ffffff','#ffe27a','#c69ae0']);}
+  }else if(sn==='ete'){
+    if(n===0){sky(['#33406f','#a55c7c','#f28a62','#fcd08a']);orb(800,560,72,'#fff0bd');hill(620,60,'#7c4f70',46);h=hill(670,20,'#4c3557');firs(h,38,40,90,'#38284a');lake(690,'#c46f68','#ffe0a8');o+='<path d="M700 690h200l60 310H640z" fill="#ffe3a6" opacity=".28"/>';
+      o+='<g fill="#2a1f38"><path d="M1130 850h260q-30 44-70 44h-130q-44 0-60-44z"/><circle cx="1250" cy="790" r="15"/><path d="M1232 806h36l10 46h-54z"/></g>';}
+    else if(n===1){sky(['#3f97d6','#8cc9ee','#dff2f7']);orb(1280,190,58,'#fff3b8');cloud(300,230,1.5,'#ffffff');cloud(820,150,1,'#ffffff');hill(600,50,'#7fb79a',30);h=hill(700,36,'#5da65c');trees(h,8,110,170,['#3f8f46','#57a552','#2f7a3f']);h=hill(780,26,'#86bb4d');flowers(h,130,['#ffc93c','#ffb01f','#ffffff']);}
+    else{sky(['#0b1236','#1e2c62','#47508c','#8b6f9c']);dots(190,0,620,.8,2.6,'#ffffff',.95);orb(1240,220,44,'#fdf3cf');hill(690,70,'#2b3363',50);h=hill(780,30,'#1b2549');trees(h,9,140,220,['#121b3a','#16213f','#0f1732']);hill(900,22,'#101a33');dots(40,700,970,3,5,'#ffe37a',.95);}
+  }else{
+    if(n===0){sky(['#7fa8c4','#cfd8d2','#f7dfb6']);orb(1180,300,52,'#fff3d4');hill(580,70,'#a98f8d',46);h=hill(670,40,'#b9733f');trees(h,20,90,140,['#d9772e','#e8a33a','#b8442c']);h=hill(800,30,'#a5803a');trees(h,6,260,340,['#e2562b','#f08a2c','#c93a28','#f4b23f']);dots(90,560,990,3,7,['#e2562b','#f4b23f','#c93a28'],.95);}
+    else if(n===1){sky(['#c98b6b','#ecbf90','#f8e4c3']);orb(420,430,56,'#fff2cf');hill(560,80,'#b78d86',60);h=hill(650,34,'#a9623b');trees(h,24,80,130,['#cf5a2c','#e79a34','#a53c2a']);lake(715,'#c98f66','#fff0d2');h=hill(930,24,'#6d4a2f');firs(h,5,220,340,'#3f4b3a');}
+    else{sky(['#1d2148','#4c3a66','#a8586a','#ee9a62']);dots(70,0,380,.8,2,'#ffffff',.8);orb(1120,390,88,'#ffe2a6');hill(640,60,'#5a3a5c',40);h=hill(730,34,'#5c3340');trees(h,14,110,170,['#8c3d35','#a9532f','#73303a']);h=hill(850,26,'#38222e');
+      for(i=0;i<9;i++){var x=90+i*175+R(-40,40),y=h(x)+40+R(0,60),q=R(24,42);o+='<g fill="#e2782a"><ellipse cx="'+f(x-q*.5)+'" cy="'+f(y)+'" rx="'+f(q*.65)+'" ry="'+f(q*.8)+'"/><ellipse cx="'+f(x+q*.5)+'" cy="'+f(y)+'" rx="'+f(q*.65)+'" ry="'+f(q*.8)+'"/></g><ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(q*.6)+'" ry="'+f(q*.84)+'" fill="#f3943b"/><rect x="'+f(x-3)+'" y="'+f(y-q*1.15)+'" width="7" height="'+f(q*.4)+'" fill="#4c5a2c"/>';}}
+  }
+  return SCN[key]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">'+o+'</svg>');
+}
+var cur=0,bag=[],slideT=null,shown=null,shownSig=null;
+function pool(){
+  var a=S.src==='season'?[]:ids.slice();
+  return S.src==='photos'&&a.length?a:a.concat(['s0','s1','s2']);
+}
+function nextKey(a){
+  var i,j,t;
+  if(S.order!=='random'){i=a.indexOf(shown);return a[(i+1)%a.length];}
+  while(bag.length){t=bag.pop();if(a.indexOf(t)>=0&&t!==shown)return t;}
+  bag=a.slice();for(i=bag.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=bag[i];bag[i]=bag[j];bag[j]=t;}
+  t=bag.pop();if(t===shown&&bag.length){bag.unshift(t);t=bag.pop();}
+  return t;
 }
 function put(css,whole){
   var n=1-cur,l=$('l'+n);
@@ -241,21 +317,30 @@ function put(css,whole){
   cur=n;
   setTimeout(function(){if($('l'+(1-n)).className.indexOf(' on')<0&&cur===n){old.children[0].style.backgroundImage='none';old.children[1].style.backgroundImage='none';}},2000);
 }
-function slide(){
+/* want : image choisie ; true : image suivante ; rien : minuterie ou rafraîchissement */
+function slide(want){
   clearTimeout(slideT);
-  slideT=setTimeout(slide,Math.max(5,S.every)*1000);
+  if(S.every>0)slideT=setTimeout(function(){slide(true);},Math.max(5,S.every)*1000);
   if(!$('night').hidden)return;
-  if(!ids.length){showing=null;idx=(idx+1)%FONDS.length;put(FONDS[idx],false);return;}
-  var id=nextId();
-  if(ids.indexOf(id)<0){bag=[];id=nextId();}
-  if(id===showing&&ids.length===1)return;
-  getImg('full',id,function(d){
-    if(!d)return;
+  var a=pool(),k;
+  if(want&&want!==true)k=want;
+  else if(!want&&a.indexOf(S.pin)>=0)k=S.pin;
+  else k=nextKey(a);
+  if(S.pin!==k){S.pin=k;save();}
+  show(k);
+}
+function show(k){
+  var sc=typeof k==='string',sn=saison(new Date()),sig=k+'|'+(sc?sn:S.fit);
+  if(sig===shownSig)return;
+  shown=k;shownSig=sig;
+  if(sc){put('url("'+scene(sn,+k.charAt(1))+'")',false);return;}
+  getImg('full',k,function(d){
+    if(!d){shownSig=null;return;}
     var im=new Image();
     im.onload=function(){
+      if(shownSig!==sig)return;
       var a=im.width/im.height,b=window.innerWidth/window.innerHeight;
-      var whole=S.fit==='whole'||(S.fit==='auto'&&(a/b>1.6||b/a>1.6));
-      showing=id;put('url('+d+')',whole);
+      put('url('+d+')',S.fit==='whole'||(S.fit==='auto'&&(a/b>1.6||b/a>1.6)));
     };
     im.src=d;
   });
@@ -278,7 +363,7 @@ function getWx(){
   xhr('https://api.open-meteo.com/v1/forecast?latitude='+c.a+'&longitude='+c.o+'&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6',function(j){
     if(c!==S.city)return;
     wxErr=!(j&&j.current&&j.daily);
-    if(!wxErr){WX={t:new Date().getTime(),n:c.n,c:j.current,d:j.daily};store('cadre-meteo',WX);}
+    if(!wxErr){WX={t:new Date().getTime(),n:c.n,z:j.utc_offset_seconds,c:j.current,d:j.daily};store('cadre-meteo',WX);}
     draw('weather');
     wxT=setTimeout(getWx,wxErr?120000:1200000);
   });
@@ -356,6 +441,33 @@ V.count=function(d){
   if(n<0)return '<div class="sub">'+t+'</div><div>C’est passé</div>';
   return n?'<div class="t" style="font-size:3.6em">'+n+'<span class="s">'+(n>1?'jours':'jour')+'</span></div><div class="sub">avant '+t+'</div>':'<div class="day">C’est aujourd’hui !</div><div class="sub">'+t+'</div>';
 };
+var PENS=[["L’imagination est plus importante que le savoir.","Albert Einstein"],["Si j’ai vu plus loin, c’est en me tenant sur les épaules de géants.","Isaac Newton"],["Je suis de ceux qui pensent que la science a une grande beauté.","Marie Curie"],["Rien de grand ne s’est jamais accompli sans enthousiasme.","Ralph Waldo Emerson"],["Demain est un jour tout neuf, sans aucune erreur encore.","Lucy Maud Montgomery"],["Patience et longueur de temps font plus que force ni que rage.","Jean de La Fontaine"],["Le génie, c’est 1 % d’inspiration et 99 % de transpiration.","Thomas Edison"],["Il faut avoir de la persévérance, et surtout de la confiance en soi.","Marie Curie"],["Les rêves deviennent possibles quand on essaie.","Terry Fox"],["Ce qui embellit le désert, c’est qu’il cache un puits quelque part.","Antoine de Saint-Exupéry"],["Si vous avez bâti des châteaux dans les airs, votre travail n’est pas perdu.","Henry David Thoreau"],["L’âme prend la couleur de ses pensées.","Marc Aurèle"],["Il faut cultiver notre jardin.","Voltaire"],["C’est parce que nous n’osons pas que les choses sont difficiles.","Sénèque"],["Aimer, c’est agir.","Victor Hugo"],["Les grandes pensées viennent du cœur.","Vauvenargues"],["Qu’un ami véritable est une douce chose !","Jean de La Fontaine"],["Il n’y a qu’un bonheur dans la vie, c’est d’aimer et d’être aimé.","George Sand"],["Hâtez-vous lentement, et sans perdre courage.","Nicolas Boileau"],["Rien ne sert de courir ; il faut partir à point.","Jean de La Fontaine"],["Pendant qu’on remet à plus tard, la vie passe.","Sénèque"],["Toutes les grandes personnes ont d’abord été des enfants.","Antoine de Saint-Exupéry"],["Le cœur a ses raisons que la raison ne connaît point.","Blaise Pascal"],["Il est grand temps de rallumer les étoiles.","Guillaume Apollinaire"],["Le suprême bonheur de la vie, c’est la conviction qu’on est aimé.","Victor Hugo"],["Rien au monde n’est aussi contagieux que le rire et la bonne humeur.","Charles Dickens"],["Un voyage de mille lieues commence par un pas.","Lao Tseu"],["Cueille le jour.","Horace"],["Un petit pas pour un homme, un bond de géant pour l’humanité.","Neil Armstrong"],["Ceux qui vivent, ce sont ceux qui luttent.","Victor Hugo"],["L’obscurité ne peut pas chasser l’obscurité ; seule la lumière le peut.","Martin Luther King"],["On rate 100 % des tirs qu’on ne tente pas.","Wayne Gretzky"],["Le seul moyen d’avoir un ami, c’est d’en être un.","Ralph Waldo Emerson"],["L’éducation est l’arme la plus puissante pour changer le monde.","Nelson Mandela"],["L’espoir est cette chose à plumes qui se perche dans l’âme.","Emily Dickinson"],["On ne voit bien qu’avec le cœur.","Antoine de Saint-Exupéry"],["Vous devez faire la chose que vous croyez ne pas pouvoir faire.","Eleanor Roosevelt"],["La vie est une aventure audacieuse, ou elle n’est rien.","Helen Keller"],["Le paradis terrestre est où je suis.","Voltaire"],["La plus perdue de toutes les journées est celle où l’on n’a pas ri.","Chamfort"],["Il n’est qu’un luxe véritable, et c’est celui des relations humaines.","Antoine de Saint-Exupéry"],["Mon métier et mon art, c’est vivre.","Michel de Montaigne"],["Le hasard ne favorise que les esprits préparés.","Louis Pasteur"],["Il faut rire avant que d’être heureux, de peur de mourir sans avoir ri.","Jean de La Bruyère"],["L’amour triomphe de tout.","Virgile"],["J’ai décidé de m’en tenir à l’amour. La haine est un fardeau trop lourd.","Martin Luther King"],["Personne n’a besoin d’attendre un seul instant pour commencer à améliorer le monde.","Anne Frank"],["Le pessimisme est d’humeur ; l’optimisme est de volonté.","Alain, philosophe"],["Il se faut entraider, c’est la loi de nature.","Jean de La Fontaine"],["Nous sommes de l’étoffe dont les rêves sont faits.","William Shakespeare"],["Ils peuvent, parce qu’ils croient pouvoir.","Virgile"],["Le courage n’est pas l’absence de peur, mais le triomphe sur elle.","Nelson Mandela"],["On a souvent besoin d’un plus petit que soi.","Jean de La Fontaine"],["La vie, c’est comme une bicyclette : pour garder l’équilibre, il faut avancer.","Albert Einstein"],["Un enfant, un enseignant, un livre et un stylo peuvent changer le monde.","Malala Yousafzai"],["Aimes-tu la vie ? Alors ne gaspille pas le temps, car elle en est faite.","Benjamin Franklin"],["Essayez de laisser ce monde un peu meilleur que vous ne l’avez trouvé.","Robert Baden-Powell"]];
+V.thought=function(d){
+  var n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)+S.skip,q=PENS[n%PENS.length];
+  return '<div class="thought">« '+q[0].replace(/ ([;:!?%])/g,'\u00a0$1')+' »<div class="who">'+q[1]+'</div></div>';
+};
+/* Calcul du lever et du coucher sur la tablette : fonctionne même sans Internet. */
+function soleil(d,la,lo){
+  var r=Math.PI/180,n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5-10957.5),J=n-lo/360,M=(357.5291+.98560028*J)%360,
+    C=1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r)+.0003*Math.sin(3*M*r),L=(M+C+282.9372)%360,
+    T=J+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),sd=Math.sin(L*r)*Math.sin(23.44*r),cd=Math.cos(Math.asin(sd)),
+    H=(Math.sin(-.833*r)-Math.sin(la*r)*sd)/(Math.cos(la*r)*cd);
+  if(H>1||H<-1)return null;
+  H=Math.acos(H)/r/360;
+  function ms(x){return (x+10957.5)*864e5;}
+  return [ms(T-H),ms(T+H)];
+}
+function hl(t){
+  var z=WX&&WX.n===S.city.n&&typeof WX.z==='number'?WX.z*1000:-new Date(t).getTimezoneOffset()*60000,x=new Date(t+z+30000);
+  return x.getUTCHours()+':'+p2(x.getUTCMinutes());
+}
+V.sun=function(d){
+  var s=soleil(d,S.city.a,S.city.o),m;
+  if(!s)return '<div>Pas de lever ni de coucher aujourd’hui</div>';
+  m=Math.round((s[1]-s[0])/60000);
+  function ic(up){return '<svg viewBox="0 0 64 44" style="width:2.3em;height:1.6em"><path d="M16 36a16 16 0 0 1 32 0z" fill="#ffd07a"/><path d="M4 40h56" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="'+(up?'M32 16V4M26 9l6-6 6 6':'M32 3v12M26 10l6 6 6-6')+'" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';}
+  return '<table class="sunr"><tr><td>'+ic(1)+'</td><td>Lever</td><td><b>'+hl(s[0])+'</b></td></tr><tr><td>'+ic(0)+'</td><td>Coucher</td><td><b>'+hl(s[1])+'</b></td></tr></table><div class="small">Durée du jour : '+Math.floor(m/60)+' h '+p2(m%60)+'</div>';
+};
 V.note=function(){return '<div class="note">'+esc(S.note)+'</div>';};
 var tm={left:300,end:0};
 V.timer=function(d){
@@ -376,15 +488,15 @@ function unit(){return Math.max(11,Math.min(window.innerWidth,window.innerHeight
 function place(k){
   var e=E[k],c=S.w[k];if(!e)return;
   e.style.fontSize=(unit()*c.z)+'px';
+  e.style.left='0px';
   e.style.left=Math.round(c.x*Math.max(0,window.innerWidth-e.offsetWidth))+'px';
   e.style.top=Math.round(c.y*Math.max(0,window.innerHeight-e.offsetHeight))+'px';
 }
 function draw(k){
   var e=E[k],h;if(!e)return;
   h=V[k](new Date());if(h===last[k])return;last[k]=h;
-  var w=e.offsetWidth,g=e.offsetHeight;
   e.firstChild.innerHTML=h;
-  if(!drag&&(w!==e.offsetWidth||g!==e.offsetHeight))place(k);
+  if(!drag)place(k);
 }
 function build(){
   var box=$('widgets'),i;box.innerHTML='';E={};last={};
@@ -449,7 +561,7 @@ tap($('stop'),function(){snoozeAt=null;hush();});
 tap($('snooze'),function(){snoozeAt=new Date(new Date().getTime()+540000);hush();draw('alarm');});
 
 /* ---------- chaque seconde ---------- */
-var wake=0;
+var wake=0,jour='';
 function isNight(d){
   var n=S.night,t=p2(d.getHours())+':'+p2(d.getMinutes());
   if(!n.on||n.a===n.b)return false;
@@ -462,6 +574,7 @@ function tick(){
   if(snoozeAt&&d>=snoozeAt){snoozeAt=null;ring('Bon matin !',true);}
   if(tm.end&&d.getTime()>=tm.end){tm.end=0;tm.left=0;ring('La minuterie est terminée',false);}
   if(ringing)$('rtime').innerHTML=d.getHours()+':'+p2(d.getMinutes());
+  if(jour!==iso(d)){if(jour)slide();jour=iso(d);}
   var n=isNight(d)&&d.getTime()>wake&&!ringing&&!edit&&$('panel').hidden&&$('start').hidden;
   if(n)$('ntime').innerHTML=d.getHours()+':'+p2(d.getMinutes());
   if($('night').hidden===n){$('night').hidden=!n;if(!n)slide();}
@@ -473,10 +586,10 @@ var barT=null;
 function bar(show){
   clearTimeout(barT);var b=$('bar');b.hidden=!show;b.className=edit?'edit':'';if(!show)return;
   b.innerHTML=edit?'<span style="font-size:18px;margin-right:12px">Glissez les widgets. − et + changent la taille.</span><button class="main">Terminé</button>'
-    :'<button>Photo suivante</button><button class="main">Réglages</button><button>Déplacer les widgets</button><button>'+(fsEl()?'Quitter le plein écran':'Plein écran')+'</button>';
+    :'<button>Image suivante</button><button class="main">Réglages</button><button>Déplacer les widgets</button><button>'+(fsEl()?'Quitter le plein écran':'Plein écran')+'</button>';
   var c=b.getElementsByTagName('button');
   if(edit){tap(c[0],function(){edit=false;build();bar(false);});return;}
-  tap(c[0],function(){slide();bar(true);});
+  tap(c[0],function(){slide(true);bar(true);});
   tap(c[1],function(){bar(false);openPanel('Widgets');});
   tap(c[2],function(){edit=true;build();bar(true);});
   tap(c[3],fsToggle);
@@ -522,39 +635,60 @@ P.Widgets=function(p){
   var h='<h2>Widgets à afficher</h2><div class="row">',i;
   for(i=0;i<ORDRE.length;i++)h+=chk('w-'+ORDRE[i],S.w[ORDRE[i]].on,NOMS[ORDRE[i]]);
   h+='</div><div class="row">'+chk('sec',S.sec,'Afficher les secondes')+chk('cards',S.cards,'Fond foncé derrière les widgets')+'</div>'+
-    '<h2>Note</h2><div class="row"><textarea id="note"></textarea></div>'+
+    '<h2>Pensée du jour</h2><div class="row"><p id="pj"></p><button class="btn" id="pn">Une autre pensée</button></div><h2>Note</h2><div class="row"><textarea id="note"></textarea></div>'+
     '<h2>Compte à rebours</h2><div class="row"><label for="cn">Événement</label><input type="text" id="cn" placeholder="la relâche"></div><div class="row"><label for="cd">Date</label><input type="date" id="cd"></div>';
   p.innerHTML=h;
   for(i=0;i<ORDRE.length;i++)(function(k){on('w-'+k,function(e){S.w[k].on=e.checked?1:0;});})(ORDRE[i]);
   on('sec',function(e){S.sec=e.checked?1:0;});on('cards',function(e){S.cards=e.checked?1:0;});
+  function pj(){$('pj').innerHTML=V.thought(new Date());}pj();
+  tap($('pn'),function(){S.skip=(S.skip+1)%PENS.length;save();pj();});
   $('note').value=S.note;$('cn').value=S.count.n;$('cd').value=S.count.d;
   $('note').oninput=function(){S.note=this.value;save();};
   $('cn').oninput=function(){S.count.n=this.value;save();};
   on('cd',function(e){S.count.d=/^\d{4}-\d\d-\d\d$/.test(e.value)?e.value:'';});
 };
 P.Photos=function(p){
-  p.innerHTML='<h2>Photos ('+ids.length+')</h2><div class="row"><span id="pick" class="btn main">Ajouter des photos<input type="file" id="files" accept="image/*" multiple></span><p class="help" id="msg">'+(db?'Les photos restent dans cette tablette. Elles ne sont pas envoyées sur Internet.':'Ce navigateur ne peut pas garder les photos : elles disparaîtront à la fermeture de la page.')+'</p></div>'+
-   '<div class="row"><label for="ev">Changer de photo</label>'+sel('ev',S.every,[[10,'toutes les 10 secondes'],[30,'toutes les 30 secondes'],[60,'chaque minute'],[300,'toutes les 5 minutes'],[1800,'toutes les 30 minutes']])+'</div>'+
-   '<div class="row"><label for="or">Ordre</label>'+sel('or',S.order,[['random','au hasard'],['seq','dans l’ordre d’ajout']])+'</div>'+
-   '<div class="row"><label for="ft">Cadrage</label>'+sel('ft',S.fit,[['auto','automatique'],['cover','remplir l’écran'],['whole','photo entière']])+'</div><div id="ths"></div><div id="more"></div>';
-  $('files').onchange=function(){if(this.files.length)importFiles(this.files,function(m,done){if(done){bag=[];if(!$('panel').hidden)P.Photos(p);slide();}if($('msg'))$('msg').innerHTML=m;});};
-  on('ev',function(e){S.every=+e.value;slide();});on('or',function(e){S.order=e.value;bag=[];idx=-1;});on('ft',function(e){S.fit=e.value;slide();});
-  var shown=0;
+  var SN=[['auto','selon la date'],['hiver','hiver'],['printemps','printemps'],['ete','été'],['automne','automne']];
+  p.innerHTML='<h2>Fond d’écran</h2><div class="row"><label for="src">Images à montrer</label>'+sel('src',S.src,[['photos','mes photos'],['season','fonds de saison'],['mix','mes photos et les fonds de saison']])+'</div>'+
+   '<div class="row"><label for="ev">Changer d’image</label>'+sel('ev',S.every,[[0,'ne pas changer'],[10,'toutes les 10 secondes'],[30,'toutes les 30 secondes'],[60,'chaque minute'],[300,'toutes les 5 minutes'],[1800,'toutes les 30 minutes'],[3600,'chaque heure'],[86400,'chaque jour']])+'<p class="help">Touchez une image plus bas pour la mettre en fond. Avec « ne pas changer », elle reste là.</p></div>'+
+   '<div class="row"><label for="or">Ordre</label>'+sel('or',S.order,[['random','au hasard'],['seq','dans l’ordre']])+'</div>'+
+   '<h2>Fonds de saison</h2><div class="row"><label for="sn">Saison</label>'+sel('sn',S.season,SN)+'<div id="scs"></div></div>'+
+   '<h2 id="nb"></h2><div class="row"><span id="pick" class="btn main">Ajouter des photos<input type="file" id="files" accept="image/*" multiple></span><p class="help" id="msg">'+(db?'Les photos restent dans cette tablette. Elles ne sont pas envoyées sur Internet.':'Ce navigateur ne peut pas garder les photos : elles disparaîtront à la fermeture de la page.')+'</p></div>'+
+   '<div class="row"><label for="ft">Cadrage des photos</label>'+sel('ft',S.fit,[['auto','automatique'],['cover','remplir l’écran'],['whole','photo entière']])+'</div><div id="ths"></div><div id="more"></div>';
+  function count(){$('nb').innerHTML='Mes photos ('+ids.length+')';}
+  function mark(){var t=p.querySelectorAll('.th'),i;for(i=0;i<t.length;i++)t[i].className='th'+(t[i].getAttribute('data-k')===String(shown)?' sel':'');}
+  function choose(e,k){
+    e.setAttribute('data-k',k);
+    tap(e,function(){
+      if(typeof k==='string'&&S.src==='photos'&&ids.length)S.src='mix';
+      if(typeof k!=='string'&&S.src==='season')S.src='mix';
+      $('src').value=S.src;slide(k);mark();});
+  }
+  function scenes(){
+    var i,e,x=$('scs');x.innerHTML='';
+    for(i=0;i<3;i++){e=document.createElement('div');e.className='th';e.style.backgroundImage='url("'+scene(saison(new Date()),i)+'")';choose(e,'s'+i);x.appendChild(e);}
+  }
+  $('files').onchange=function(){if(this.files.length)importFiles(this.files,function(m,done){if(done){bag=[];if(!$('panel').hidden&&$('ths'))P.Photos(p);slide();}if($('msg'))$('msg').innerHTML=m;});};
+  on('src',function(e){S.src=e.value;bag=[];slide();mark();});
+  on('ev',function(e){S.every=+e.value;slide();});on('or',function(e){S.order=e.value;bag=[];});on('ft',function(e){S.fit=e.value;slide();});
+  on('sn',function(e){S.season=e.value;scenes();slide();mark();});
+  var done=0;
   function page(){
-    var end=Math.min(ids.length,shown+30);
-    for(;shown<end;shown++)thumb(ids[shown]);
+    var end=Math.min(ids.length,done+30);
+    for(;done<end;done++)thumb(ids[done]);
     $('more').innerHTML='';
-    if(shown<ids.length)btn($('more'),'Voir plus de photos','btn',page);
+    if(done<ids.length)btn($('more'),'Voir plus de photos','btn',page);
     if(ids.length){var sure=false,b=btn($('more'),'Retirer toutes les photos','btn',function(){
       if(!sure){sure=true;b.innerHTML='Touchez encore pour tout retirer';return;}
-      var a=ids.slice(),i;for(i=0;i<a.length;i++)delImg(a[i]);bag=[];idx=-1;P.Photos(p);slide();});}
+      var a=ids.slice(),i;for(i=0;i<a.length;i++)delImg(a[i]);bag=[];slide();P.Photos(p);});}
+    mark();
   }
   function thumb(id){
-    var e=document.createElement('div');e.className='th';$('ths').appendChild(e);
-    btn(e,'×','',function(){delImg(id);bag=[];e.parentNode.removeChild(e);shown--;p.getElementsByTagName('h2')[0].innerHTML='Photos ('+ids.length+')';if(showing===id)slide();});
+    var e=document.createElement('div');e.className='th';$('ths').appendChild(e);choose(e,id);
+    btn(e,'×','',function(){delImg(id);bag=[];e.parentNode.removeChild(e);done--;count();slide();mark();});
     getImg('thumb',id,function(d){if(d)e.style.backgroundImage='url('+d+')';});
   }
-  page();
+  count();scenes();page();
 };
 P['Météo']=function(p){
   p.innerHTML='<h2>Ville</h2><div class="row">Ville choisie : <b>'+esc(S.city.n)+'</b></div><div class="row"><input type="text" id="q" placeholder="Nom de la ville"> <button class="btn main" id="go">Chercher</button><div id="res"></div></div><p class="help">Prévisions : Open-Meteo.com</p>';
@@ -589,7 +723,7 @@ P.Nuit=function(p){
 
 /* ---------- départ ---------- */
 build();tick();setInterval(tick,1000);getWx();
-openDb(slide);
+openDb(function(){slide();});
 })();
 </script>
 </body>
