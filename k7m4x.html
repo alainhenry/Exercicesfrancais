@@ -8,6 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1418">
+<link rel="manifest" href="k7m4x.json">
+<link rel="icon" href="k7m4x.png">
+<link rel="apple-touch-icon" href="k7m4x.png">
 <style>
 /* Écrit pour de vieux navigateurs Android : pas de grid, de gap ni de variables CSS. */
 *{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -470,18 +473,31 @@ var barT=null;
 function bar(show){
   clearTimeout(barT);var b=$('bar');b.hidden=!show;b.className=edit?'edit':'';if(!show)return;
   b.innerHTML=edit?'<span style="font-size:18px;margin-right:12px">Glissez les widgets. − et + changent la taille.</span><button class="main">Terminé</button>'
-    :'<button>Photo suivante</button><button class="main">Réglages</button><button>Déplacer les widgets</button><button>Plein écran</button>';
+    :'<button>Photo suivante</button><button class="main">Réglages</button><button>Déplacer les widgets</button><button>'+(fsEl()?'Quitter le plein écran':'Plein écran')+'</button>';
   var c=b.getElementsByTagName('button');
   if(edit){tap(c[0],function(){edit=false;build();bar(false);});return;}
   tap(c[0],function(){slide();bar(true);});
   tap(c[1],function(){bar(false);openPanel('Widgets');});
   tap(c[2],function(){edit=true;build();bar(true);});
-  tap(c[3],function(){fsToggle();bar(false);});
+  tap(c[3],fsToggle);
   barT=setTimeout(function(){if(!edit)bar(false);},7000);
 }
-function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement;}
-function fsOn(){var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen||e.mozRequestFullScreen;if(f)try{var r=f.call(e);if(r&&r['catch'])r['catch'](function(){});}catch(x){}}
-function fsToggle(){if(fsEl()){var f=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen;if(f)f.call(document);}else fsOn();}
+var wantFs=true;
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement||document.mozFullScreenElement;}
+function fsOn(){var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen||e.mozRequestFullScreen;if(f&&!fsEl())try{var r=f.call(e);if(r&&r['catch'])r['catch'](function(){});}catch(x){}}
+function fsToggle(){
+  if(fsEl()){wantFs=false;var f=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen||document.mozCancelFullScreen;if(f)f.call(document);bar(false);return;}
+  wantFs=true;fsOn();bar(false);
+  setTimeout(function(){if(fsEl())return;
+    bar(true);clearTimeout(barT);$('bar').innerHTML='<span style="font-size:18px">Ce navigateur refuse le plein écran. Dans son menu, choisissez « Ajouter à l’écran d’accueil », puis ouvrez le cadre avec cette icône.</span><button class="main">OK</button>';
+    tap($('bar').getElementsByTagName('button')[0],function(){bar(false);});},1500);
+}
+/* Le plein écran se perd (choix de photos, touche Retour) : le prochain toucher du cadre le remet. */
+document.addEventListener('click',function(e){
+  var n=e.target;
+  while(n&&n!==document){if(n.id==='bar'||n.id==='panel')return;n=n.parentNode;}
+  if(wantFs)fsOn();
+},true);
 $('stage').onclick=function(){if(!edit)bar($('bar').hidden);};
 document.addEventListener('click',unlock,true);
 function awake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen')['catch'](function(){});}catch(e){}}
@@ -494,7 +510,7 @@ var TABS=['Widgets','Photos','Météo','Réveil','Nuit'];
 function openPanel(name){
   var t=$('tabs'),i;t.innerHTML='';$('panel').hidden=false;$('panel').scrollTop=0;
   for(i=0;i<TABS.length;i++)btn(t,TABS[i],TABS[i]===name?'btn on':'btn',(function(n){return function(){openPanel(n);};})(TABS[i]));
-  btn(t,'Fermer','btn',function(){$('panel').hidden=true;$('page').innerHTML='';build();});
+  btn(t,'Fermer','btn',function(){$('panel').hidden=true;$('page').innerHTML='';build();if(wantFs)fsOn();});
   P[name]($('page'));
 }
 function btn(p,txt,cls,fn){var b=document.createElement('button');b.className=cls;b.appendChild(document.createTextNode(txt));tap(b,fn);p.appendChild(b);return b;}
