@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Accueil</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1418">
+<style>
+/* Écrit pour de vieux navigateurs Android : pas de grid, de gap ni de variables CSS. */
+*{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d1418;color:#fff;font-family:Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-user-select:none;-moz-user-select:none;user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.full{position:absolute;top:0;left:0;right:0;bottom:0}
+.layer{opacity:0;-webkit-transition:opacity 1.6s linear;transition:opacity 1.6s linear}
+.layer.on{opacity:1}
+.back,.front{background-repeat:no-repeat;background-position:center}
+.back{background-size:cover;opacity:.28}
+.front{background-size:cover}
+.layer.whole .front{background-size:contain}
+.layer.cover .back{display:none}
+#shade{background:rgba(0,0,0,.14);pointer-events:none}
+/* widgets */
+.w{position:absolute;white-space:nowrap;padding:.5em .7em;border-radius:.5em;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.45)}
+.cards .w{background:rgba(10,18,23,.58);text-shadow:none}
+.w .t{font-size:5.4em;font-weight:300;line-height:1;letter-spacing:-.02em}
+.w .s{font-size:.36em;font-weight:400;letter-spacing:0;margin-left:.25em;color:#ffd07a}
+.w .day{font-size:1.75em;font-weight:500}
+.w .sub{font-size:1.15em}
+.w svg{display:block}
+.w.edit{outline:2px dashed #ffd07a;background:rgba(10,18,23,.6);cursor:move}
+.w .tools{display:none;position:absolute;top:0;right:0;font-size:18px;text-shadow:none;z-index:2}
+.w.edit .tools{display:block}
+.tools button{width:44px;height:44px;border:0;background:#ffd07a;color:#14201f;font-size:24px;font-weight:700;margin-left:2px;padding:0;border-radius:4px}
+.wx td{padding:0;vertical-align:middle}
+.wx .temp{font-size:3.6em;font-weight:300;line-height:1;padding-left:.12em}
+.days{margin-top:.5em;border-collapse:collapse}
+.days td{text-align:center;padding:0 .55em;font-size:1em}
+.days td:first-child{padding-left:0}
+.days svg{margin:.15em auto}
+.lo{opacity:.8}
+.cal{border-collapse:collapse}
+.cal td,.cal th{width:2em;height:1.75em;text-align:center;padding:0;font-weight:400}
+.cal th{color:#ffd07a}
+.cal .now{background:#ffd07a;color:#14201f;border-radius:.3em;font-weight:700;text-shadow:none}
+.note{white-space:pre-wrap;max-width:20em;font-size:1.5em;line-height:1.3}
+.w .mini{border:0;background:rgba(255,255,255,.22);border-radius:.4em;padding:.45em .7em;margin:.4em .3em 0 0;min-height:40px}
+.small{font-size:.85em}
+/* barre */
+#bar{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:10px;background:rgba(10,18,23,.9);z-index:20}
+#bar.edit{left:50%;right:auto;-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:2px 12px;border-radius:8px 8px 0 0}
+#bar button,.btn{border:0;border-radius:6px;background:#2a3a42;color:#fff;font-size:18px;min-height:48px;padding:8px 18px;margin:4px}
+#bar button.main,.btn.main,.btn.on{background:#ffd07a;color:#14201f;font-weight:700}
+/* réglages */
+#panel{background:#0f191e;z-index:30;overflow:auto;-webkit-overflow-scrolling:touch;font-size:18px}
+#tabs{padding:8px;background:#17242b}
+.page{padding:12px 20px 60px;max-width:820px;margin:0 auto}
+.page h2{font-size:24px;font-weight:500;margin:14px 0 6px}
+.row{padding:10px 0;border-bottom:1px solid #2a3a42;line-height:1.5}
+.row label{display:inline-block;min-width:210px;margin-right:10px}
+.row input[type=text],.row input[type=time],.row input[type=date],.row select,.row textarea{background:#fff;color:#111;border:0;border-radius:5px;padding:9px 10px;font-size:18px;max-width:100%}
+.row textarea{width:100%;height:110px}
+.row input[type=checkbox]{width:26px;height:26px;vertical-align:middle;margin:0 10px 0 0}
+.row .chk{min-width:0;display:block;padding:4px 0}
+.help{color:#b9c8cf;font-size:16px;line-height:1.45}
+.dayb{display:inline-block;width:44px;height:44px;border:0;border-radius:5px;background:#2a3a42;color:#fff;margin:4px 4px 0 0;padding:0}
+.dayb.on{background:#ffd07a;color:#14201f;font-weight:700}
+.th{display:inline-block;position:relative;width:120px;height:90px;margin:6px 6px 0 0;background:#2a3a42 center/cover no-repeat;border-radius:4px}
+.th button{position:absolute;top:0;right:0;width:40px;height:40px;border:0;border-radius:0 4px 0 4px;background:#0f191e;color:#fff;font-size:22px;padding:0}
+#pick{position:relative;overflow:hidden;display:inline-block}
+#pick input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;font-size:80px}
+/* nuit, réveil, départ */
+#night{background:#000;z-index:15;text-align:center;color:#8a5a2a}
+.mid{position:absolute;top:50%;left:0;right:0;-webkit-transform:translateY(-50%);transform:translateY(-50%);text-align:center;padding:0 16px}
+#ntime{font-size:110px;font-weight:300}
+#ring{background:#ffd07a;color:#14201f;z-index:50}
+#rtime{font-size:110px;font-weight:300;line-height:1.1}
+#rlabel{font-size:28px;margin-bottom:24px}
+#ring button{border:0;border-radius:8px;font-size:26px;padding:20px 34px;margin:8px;background:#14201f;color:#fff}
+#start{z-index:40;background:rgba(10,18,23,.8)}
+#start div div{font-size:34px;font-weight:300}
+#start p{font-size:18px;color:#d5e0e4}
+</style>
+</head>
+<body>
+<div id="stage" class="full">
+  <div id="l0" class="full layer"><div class="full back"></div><div class="full front"></div></div>
+  <div id="l1" class="full layer"><div class="full back"></div><div class="full front"></div></div>
+  <div id="shade" class="full"></div>
+  <div id="widgets" class="full"></div>
+</div>
+<div id="night" class="full" hidden><div class="mid"><div id="ntime"></div></div></div>
+<div id="bar" hidden></div>
+<div id="panel" class="full" hidden><div id="tabs"></div><div id="page" class="page"></div></div>
+<div id="start" class="full"><div class="mid"><div>Touchez l’écran pour démarrer</div><p>Ce toucher permet le plein écran et la sonnerie du réveil.</p></div></div>
+<div id="ring" class="full" hidden><div class="mid"><div id="rtime"></div><div id="rlabel"></div><button id="snooze">Encore 9 minutes</button><button id="stop">Arrêter</button></div></div>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function p2(n){return (n<10?'0':'')+n;}
+function tap(el,fn){el.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();fn(e);};}
+var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var NOMS={clock:'Heure',dial:'Horloge à aiguilles',date:'Date',weather:'Météo',alarm:'Prochain réveil',calendar:'Calendrier du mois',count:'Compte à rebours',timer:'Minuterie',note:'Note'};
+var ORDRE=['clock','dial','date','weather','alarm','calendar','count','timer','note'];
+
+/* ---------- réglages ---------- */
+var S={
+  w:{clock:{on:1,x:.02,y:.97,z:1.4},dial:{on:0,x:.5,y:.5,z:1},date:{on:1,x:.02,y:.77,z:1.15},weather:{on:1,x:.98,y:.03,z:1},
+     alarm:{on:0,x:.98,y:.5,z:1},calendar:{on:0,x:.98,y:.95,z:1},count:{on:0,x:.02,y:.25,z:1},timer:{on:0,x:.5,y:.97,z:1},note:{on:0,x:.02,y:.03,z:1}},
+  every:30,order:'random',fit:'auto',cards:0,sec:0,
+  city:{n:'Drummondville',a:45.8834,o:-72.4825},
+  alarms:[{on:0,t:'06:30',d:[0,1,1,1,1,1,0]},{on:0,t:'08:00',d:[1,0,0,0,0,0,1]}],vol:.7,
+  night:{on:0,a:'22:00',b:'06:00'},
+  note:'Écrivez votre note ici.',count:{n:'',d:''}
+};
+function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+(function(){var o=load('cadre'),k,i;if(!o)return;
+  for(k in o)if(k!=='w'&&S.hasOwnProperty(k))S[k]=o[k];
+  for(i in o.w)if(S.w[i])S.w[i]=o.w[i];})();
+function save(){store('cadre',S);}
+
+/* ---------- photos (gardées dans la tablette) ---------- */
+var db=null,ids=[],mem={},memN=0;
+function openDb(cb){
+  var idb=window.indexedDB||window.webkitIndexedDB,r;
+  if(!idb){cb();return;}
+  try{r=idb.open('cadre',1);}catch(e){cb();return;}
+  r.onupgradeneeded=function(){r.result.createObjectStore('full');r.result.createObjectStore('thumb');};
+  r.onsuccess=function(){db=r.result;
+    var q=db.transaction('thumb').objectStore('thumb').openCursor();
+    q.onsuccess=function(){var c=q.result;if(c){ids.push(c.key);c['continue']();}else cb();};
+    q.onerror=function(){cb();};};
+  r.onerror=function(){cb();};
+}
+function getImg(st,id,cb){
+  if(mem[id]){cb(mem[id][st]);return;}
+  if(!db){cb(null);return;}
+  var q=db.transaction(st).objectStore(st).get(id);
+  q.onsuccess=function(){cb(q.result||null);};q.onerror=function(){cb(null);};
+}
+function addImg(full,thumb,cb){
+  var id=new Date().getTime()*100+(memN++%100);
+  if(!db){mem[id]={full:full,thumb:thumb};ids.push(id);cb(true);return;}
+  var t;
+  try{t=db.transaction(['full','thumb'],'readwrite');t.objectStore('full').put(full,id);t.objectStore('thumb').put(thumb,id);}
+  catch(e){cb(false);return;}
+  t.oncomplete=function(){ids.push(id);cb(true);};
+  t.onabort=function(){cb(false);};
+}
+function delImg(id){
+  var i=ids.indexOf(id);if(i>=0)ids.splice(i,1);delete mem[id];
+  if(db){var t=db.transaction(['full','thumb'],'readwrite');t.objectStore('full')['delete'](id);t.objectStore('thumb')['delete'](id);}
+}
+/* Les vieux navigateurs ne redressent pas les photos : on lit l'orientation nous-mêmes. */
+var autoRot=!!(window.CSS&&CSS.supports&&CSS.supports('image-orientation','from-image'));
+function orient(file,cb){
+  if(autoRot||!window.FileReader){cb(1);return;}
+  var r=new FileReader();
+  r.onerror=function(){cb(1);};
+  r.onload=function(){
+    var o=1;
+    try{
+      var v=new DataView(r.result),p=2,m,l,le,b,n,i;
+      if(v.getUint16(0)===0xFFD8){
+        while(p<v.byteLength-12){
+          m=v.getUint16(p);l=v.getUint16(p+2);
+          if(m===0xFFE1&&v.getUint32(p+4)===0x45786966){
+            b=p+10;le=v.getUint16(b)===0x4949;
+            b+=v.getUint32(p+14,le);n=v.getUint16(b,le);
+            for(i=0;i<n;i++)if(v.getUint16(b+2+i*12,le)===0x0112){o=v.getUint16(b+10+i*12,le);break;}
+            break;
+          }
+          if((m&0xFF00)!==0xFF00)break;
+          p+=2+l;
+        }
+      }
+    }catch(e){}
+    cb(o);
+  };
+  r.readAsArrayBuffer(file.slice(0,131072));
+}
+function shrink(im,max,o,q){
+  var k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k);
+  var c=document.createElement('canvas'),x=c.getContext('2d'),sw=o>=5;
+  c.width=sw?h:w;c.height=sw?w:h;
+  if(o===3){x.translate(w,h);x.rotate(Math.PI);}
+  else if(o===6){x.translate(h,0);x.rotate(Math.PI/2);}
+  else if(o===8){x.translate(0,w);x.rotate(-Math.PI/2);}
+  x.drawImage(im,0,0,w,h);
+  return c.toDataURL('image/jpeg',q);
+}
+function importFiles(files,say){
+  var i=0,ok=0,bad=0,full=false,U=window.URL||window.webkitURL;
+  var max=Math.min(1600,Math.max(1024,Math.max(screen.width,screen.height)*(window.devicePixelRatio||1)));
+  function next(){
+    if(i>=files.length||full){
+      say(ok+(ok>1?' photos ajoutées.':' photo ajoutée.')+(bad?' '+bad+' image(s) dans un format que la tablette ne lit pas (HEIC, par exemple) : convertissez-les en JPEG.':'')+(full?' La mémoire est pleine : les photos suivantes n’ont pas été ajoutées.':''),true);
+      return;
+    }
+    var f=files[i++],u=U.createObjectURL(f),im=new Image();
+    say('Ajout de la photo '+i+' sur '+files.length+'…');
+    im.onerror=function(){U.revokeObjectURL(u);bad++;next();};
+    im.onload=function(){orient(f,function(o){
+      var a,b;
+      try{a=shrink(im,max,o,.85);b=shrink(im,200,o,.7);}catch(e){U.revokeObjectURL(u);bad++;next();return;}
+      U.revokeObjectURL(u);
+      addImg(a,b,function(r){if(r)ok++;else full=true;setTimeout(next,30);});
+    });};
+    im.src=u;
+  }
+  next();
+}
+
+/* ---------- défilement ---------- */
+var FONDS=['linear-gradient(170deg,#16324a 0%,#3f6d80 48%,#d99a6c 78%,#5a3b42 100%)','linear-gradient(165deg,#0f2b2e 0%,#2f6a5d 55%,#a9bf86 100%)','linear-gradient(175deg,#1d2450 0%,#5b4a80 50%,#cf7f7a 85%,#f0b98a 100%)','linear-gradient(170deg,#20384a 0%,#7197a8 60%,#dbe4e2 100%)'];
+var cur=0,idx=-1,bag=[],slideT=null,showing=null;
+function nextId(){
+  if(S.order!=='random'){idx=(idx+1)%ids.length;return ids[idx];}
+  if(!bag.length){bag=ids.slice();for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=bag[i];bag[i]=bag[j];bag[j]=t;}
+    if(bag.length>1&&bag[bag.length-1]===showing)bag.unshift(bag.pop());}
+  return bag.pop();
+}
+function put(css,whole){
+  var n=1-cur,l=$('l'+n);
+  l.className='full layer '+(whole?'whole':'cover');
+  l.children[1].style.backgroundImage=css;l.children[0].style.backgroundImage=whole?css:'none';
+  void l.offsetWidth;
+  l.className+=' on';
+  var old=$('l'+cur);old.className=old.className.replace(' on','');
+  cur=n;
+  setTimeout(function(){if($('l'+(1-n)).className.indexOf(' on')<0&&cur===n){old.children[0].style.backgroundImage='none';old.children[1].style.backgroundImage='none';}},2000);
+}
+function slide(){
+  clearTimeout(slideT);
+  slideT=setTimeout(slide,Math.max(5,S.every)*1000);
+  if(!$('night').hidden)return;
+  if(!ids.length){showing=null;idx=(idx+1)%FONDS.length;put(FONDS[idx],false);return;}
+  var id=nextId();
+  if(ids.indexOf(id)<0){bag=[];id=nextId();}
+  if(id===showing&&ids.length===1)return;
+  getImg('full',id,function(d){
+    if(!d)return;
+    var im=new Image();
+    im.onload=function(){
+      var a=im.width/im.height,b=window.innerWidth/window.innerHeight;
+      var whole=S.fit==='whole'||(S.fit==='auto'&&(a/b>1.6||b/a>1.6));
+      showing=id;put('url('+d+')',whole);
+    };
+    im.src=d;
+  });
+}
+
+/* ---------- météo ---------- */
+var WX=load('cadre-meteo'),wxErr=false;
+function xhr(url,cb){
+  var x=new XMLHttpRequest();
+  if(location.protocol!=='https:')url=url.replace('https:','http:');
+  x.open('GET',url,true);x.timeout=20000;
+  x.onload=function(){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}cb(x.status===200?j:null);};
+  x.onerror=x.ontimeout=function(){cb(null);};
+  x.send();
+}
+var wxT=null;
+function getWx(){
+  clearTimeout(wxT);
+  var c=S.city;
+  xhr('https://api.open-meteo.com/v1/forecast?latitude='+c.a+'&longitude='+c.o+'&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6',function(j){
+    if(c!==S.city)return;
+    wxErr=!(j&&j.current&&j.daily);
+    if(!wxErr){WX={t:new Date().getTime(),n:c.n,c:j.current,d:j.daily};store('cadre-meteo',WX);}
+    draw('weather');
+    wxT=setTimeout(getWx,wxErr?120000:1200000);
+  });
+}
+function kind(c){
+  if(c===0)return'sun';if(c<=2)return'part';if(c===3)return'cloud';if(c===45||c===48)return'fog';
+  if((c>=71&&c<=77)||c===85||c===86)return'snow';if(c>=95)return'storm';return'rain';
+}
+function says(c){
+  var m={0:'Dégagé',1:'Plutôt dégagé',2:'Partiellement nuageux',3:'Nuageux',45:'Brouillard',48:'Brouillard givrant',51:'Bruine légère',53:'Bruine',55:'Bruine forte',56:'Bruine verglaçante',57:'Bruine verglaçante',61:'Pluie légère',63:'Pluie',65:'Pluie forte',66:'Pluie verglaçante',67:'Pluie verglaçante',71:'Neige légère',73:'Neige',75:'Neige forte',77:'Neige en grains',80:'Averses légères',81:'Averses',82:'Fortes averses',85:'Averses de neige',86:'Fortes averses de neige',95:'Orage',96:'Orage et grêle',99:'Orage et grêle'};
+  return m[c]||'';
+}
+function icon(k,em,nuit){
+  var sun='<circle cx="32" cy="32" r="13" fill="#ffd07a"/><g stroke="#ffd07a" stroke-width="4" stroke-linecap="round"><path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.600 13.600l4.300 4.300M46.100 46.100l4.300 4.300M13.600 50.400l4.300-4.300M46.100 17.900l4.300-4.300"/></g>';
+  var moon='<path d="M41 10a23 23 0 1 0 13 33A19 19 0 0 1 41 10z" fill="#f3e3b8"/>';
+  function cl(y,f){return '<path transform="translate(0,'+y+')" d="M18 46a11 11 0 0 1 0-22 15 15 0 0 1 28-2 12 12 0 0 1 1 24z" fill="'+f+'"/>';}
+  var s;
+  if(k==='sun')s=nuit?moon:sun;
+  else if(k==='part')s='<g transform="translate(18,-2) scale(.7)">'+(nuit?moon:sun)+'</g>'+cl(8,'#eef3f5');
+  else if(k==='cloud')s=cl(0,'#eef3f5');
+  else if(k==='fog')s=cl(-8,'#d3dde1')+'<path d="M12 46h40M18 55h30" stroke="#d3dde1" stroke-width="4" stroke-linecap="round"/>';
+  else if(k==='rain')s=cl(-8,'#d3dde1')+'<path d="M20 45l-4 11M33 45l-4 11M46 45l-4 11" stroke="#7cc4f0" stroke-width="4" stroke-linecap="round"/>';
+  else if(k==='snow')s=cl(-8,'#d3dde1')+'<g fill="#fff"><circle cx="18" cy="47" r="3.500"/><circle cx="32" cy="47" r="3.500"/><circle cx="46" cy="47" r="3.500"/><circle cx="25" cy="57" r="3.500"/><circle cx="39" cy="57" r="3.500"/></g>';
+  else s=cl(-8,'#b8c5cb')+'<path d="M34 40l-10 12h8l-4 11 13-15h-8l5-8z" fill="#ffd07a"/>';
+  return '<svg viewBox="0 0 64 64" style="width:'+em+'em;height:'+em+'em">'+s+'</svg>';
+}
+function T(n){return String(Math.round(n)).replace(/^-0$/,'0').replace('-','−')+'°';}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function isoD(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2]);}
+
+/* ---------- contenu des widgets ---------- */
+var V={};
+V.clock=function(d){return '<div class="t">'+d.getHours()+':'+p2(d.getMinutes())+(S.sec?'<span class="s">'+p2(d.getSeconds())+'</span>':'')+'</div>';};
+V.dial=function(d){
+  var s='',i,m=d.getMinutes(),h=d.getHours()%12+m/60;
+  for(i=0;i<60;i++)s+='<path d="M100 '+(i%5?10:8)+'v'+(i%5?4:11)+'" stroke="#fff" stroke-width="'+(i%5?1.2:3.5)+'" transform="rotate('+i*6+' 100 100)"/>';
+  for(i=1;i<=12;i++)s+='<text x="'+(100+68*Math.sin(i*Math.PI/6))+'" y="'+(106-68*Math.cos(i*Math.PI/6))+'" text-anchor="middle" font-size="17" fill="#fff">'+i+'</text>';
+  function a(l,w,c,g){return '<path d="M100 112V'+(100-l)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" transform="rotate('+g+' 100 100)"/>';}
+  return '<svg viewBox="0 0 200 200" style="width:14em;height:14em"><circle cx="100" cy="100" r="97" fill="rgba(10,18,23,.6)" stroke="#fff" stroke-width="2"/>'+s+a(46,7,'#fff',h*30)+a(74,4.5,'#fff',m*6)+(S.sec?a(80,1.800,'#ffd07a',d.getSeconds()*6):'')+'<circle cx="100" cy="100" r="5" fill="#ffd07a"/></svg>';
+};
+V.date=function(d){var j=JOURS[d.getDay()];return '<div class="day">'+j.charAt(0).toUpperCase()+j.slice(1)+' '+(d.getDate()===1?'1<sup style="font-size:.6em">er</sup>':d.getDate())+' '+MOIS[d.getMonth()]+'</div>';};
+V.weather=function(d){
+  if(!WX||WX.n!==S.city.n)return '<div class="sub">'+esc(S.city.n)+'</div><div>'+(wxErr?'Météo indisponible. Vérifiez le Wi-Fi.':'Chargement de la météo…')+'</div>';
+  var c=WX.c,D=WX.d,o='',i,n=0,auj=iso(d),old=d.getTime()-WX.t>5400000,q;
+  o='<table class="wx"><tr><td>'+icon(kind(c.weather_code),4.2,!c.is_day)+'</td><td class="temp">'+T(c.temperature_2m)+'</td></tr></table><div class="sub">'+says(c.weather_code)+'</div><div>'+esc(WX.n)+', ressenti '+T(c.apparent_temperature)+'</div><table class="days"><tr>';
+  for(i=0;i<D.time.length&&n<4;i++)if(D.time[i]>=auj){n++;
+    o+='<td>'+(D.time[i]===auj?'auj.':JOURS[isoD(D.time[i]).getDay()].slice(0,3)+'.')+icon(kind(D.weather_code[i]),2)+T(D.temperature_2m_max[i])+'<br><span class="lo">'+T(D.temperature_2m_min[i])+'</span></td>';}
+  o+='</tr></table>';
+  if(old){q=new Date(WX.t);o+='<div class="small">Dernière mise à jour : '+q.getDate()+' '+MOIS[q.getMonth()]+', '+q.getHours()+' h '+p2(q.getMinutes())+'</div>';}
+  return o;
+};
+function nextAlarm(d){
+  var best=null,i,k,a,h,t;
+  for(i=0;i<S.alarms.length;i++){a=S.alarms[i];if(!a.on||!a.t)continue;h=a.t.split(':');
+    for(k=0;k<8;k++){t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k,+h[0],+h[1]);if(a.d[t.getDay()]&&t>d){if(!best||t<best)best=t;break;}}}
+  return best;
+}
+V.alarm=function(d){
+  if(snoozeAt)return '<div>Réveil reporté à</div><div class="day">'+snoozeAt.getHours()+':'+p2(snoozeAt.getMinutes())+'</div>';
+  var n=nextAlarm(d);
+  if(!n)return '<div>Réveil</div><div class="day">Aucun</div>';
+  var j=n.getDate()===d.getDate()?'aujourd’hui':JOURS[n.getDay()];
+  return '<div>Réveil '+j+'</div><div class="day">'+n.getHours()+':'+p2(n.getMinutes())+'</div>'+(soundOk()?'':'<div class="small">Touchez l’écran pour activer le son</div>');
+};
+V.calendar=function(d){
+  var y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),k=new Date(y,m,1).getDay(),i,o='<div class="sub" style="text-align:center;margin-bottom:.3em">'+MOIS[m]+' '+y+'</div><table class="cal"><tr>';
+  for(i=0;i<7;i++)o+='<th>'+JOURS[i].charAt(0).toUpperCase()+'</th>';
+  o+='</tr><tr>';for(i=0;i<k;i++)o+='<td></td>';
+  for(i=1;i<=n;i++){o+='<td'+(i===d.getDate()?' class="now"':'')+'>'+i+'</td>';if((i+k)%7===0&&i<n)o+='</tr><tr>';}
+  return o+'</tr></table>';
+};
+V.count=function(d){
+  if(!S.count.d)return '<div>Compte à rebours</div><div class="small">Choisissez une date dans Réglages</div>';
+  var n=Math.round((isoD(S.count.d)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),t=esc(S.count.n||'le grand jour');
+  if(n<0)return '<div class="sub">'+t+'</div><div>C’est passé</div>';
+  return n?'<div class="t" style="font-size:3.6em">'+n+'<span class="s">'+(n>1?'jours':'jour')+'</span></div><div class="sub">avant '+t+'</div>':'<div class="day">C’est aujourd’hui !</div><div class="sub">'+t+'</div>';
+};
+V.note=function(){return '<div class="note">'+esc(S.note)+'</div>';};
+var tm={left:300,end:0};
+V.timer=function(d){
+  var l=tm.end?Math.max(0,Math.ceil((tm.end-d.getTime())/1000)):tm.left;
+  return '<div class="t" style="font-size:3.6em">'+Math.floor(l/60)+':'+p2(l%60)+'</div><button class="mini" data-t="go">'+(tm.end?'Pause':'Démarrer')+'</button><button class="mini" data-t="1">+1 min</button><button class="mini" data-t="5">+5 min</button><button class="mini" data-t="0">Zéro</button>';
+};
+function timerClick(v){
+  var n=new Date().getTime();
+  if(v==='go'){if(tm.end){tm.left=Math.max(0,Math.ceil((tm.end-n)/1000));tm.end=0;}else if(tm.left>0)tm.end=n+tm.left*1000;}
+  else if(v==='0'){tm.end=0;tm.left=0;}
+  else if(tm.end)tm.end+=v*60000;else tm.left+=v*60;
+  draw('timer');
+}
+
+/* ---------- affichage des widgets ---------- */
+var E={},last={},edit=false;
+function unit(){return Math.max(11,Math.min(window.innerWidth,window.innerHeight)/42);}
+function place(k){
+  var e=E[k],c=S.w[k];if(!e)return;
+  e.style.fontSize=(unit()*c.z)+'px';
+  e.style.left=Math.round(c.x*Math.max(0,window.innerWidth-e.offsetWidth))+'px';
+  e.style.top=Math.round(c.y*Math.max(0,window.innerHeight-e.offsetHeight))+'px';
+}
+function draw(k){
+  var e=E[k],h;if(!e)return;
+  h=V[k](new Date());if(h===last[k])return;last[k]=h;
+  var w=e.offsetWidth,g=e.offsetHeight;
+  e.firstChild.innerHTML=h;
+  if(!drag&&(w!==e.offsetWidth||g!==e.offsetHeight))place(k);
+}
+function build(){
+  var box=$('widgets'),i;box.innerHTML='';E={};last={};
+  $('stage').className='full'+(S.cards?' cards':'');
+  for(i=0;i<ORDRE.length;i++)if(S.w[ORDRE[i]].on)make(ORDRE[i]);
+  function make(k){
+    var e=document.createElement('div');e.className='w'+(edit?' edit':'');
+    e.innerHTML='<div></div><div class="tools"><button aria-label="Plus petit">−</button><button aria-label="Plus grand">+</button><button aria-label="Retirer">×</button></div>';
+    box.appendChild(e);E[k]=e;draw(k);place(k);
+    var b=e.lastChild.children;
+    function z(f){S.w[k].z=Math.max(.5,Math.min(4,S.w[k].z*f));place(k);save();}
+    tap(b[0],function(){z(1/1.15);});tap(b[1],function(){z(1.15);});
+    tap(b[2],function(){S.w[k].on=0;save();build();});
+    e.addEventListener('touchstart',function(v){grab(v,k);},false);
+    e.addEventListener('mousedown',function(v){grab(v,k);},false);
+    if(k==='timer')e.firstChild.onclick=function(v){var t=v.target.getAttribute('data-t');if(t!==null&&!edit){v.stopPropagation();timerClick(t);}};
+  }
+}
+var drag=null;
+function pt(v){return v.touches&&v.touches.length?v.touches[0]:v;}
+function grab(v,k){
+  if(!edit||v.target.tagName==='BUTTON'&&v.target.parentNode.className==='tools')return;
+  var p=pt(v),e=E[k];v.preventDefault();
+  drag={k:k,dx:p.clientX-e.offsetLeft,dy:p.clientY-e.offsetTop};
+}
+function move(v){
+  if(!drag)return;
+  var p=pt(v),e=E[drag.k],W=window.innerWidth-e.offsetWidth,H=window.innerHeight-e.offsetHeight,c=S.w[drag.k];
+  v.preventDefault();
+  c.x=W>0?Math.max(0,Math.min(1,(p.clientX-drag.dx)/W)):0;
+  c.y=H>0?Math.max(0,Math.min(1,(p.clientY-drag.dy)/H)):0;
+  place(drag.k);
+}
+function drop(){if(drag){drag=null;save();}}
+var opt=false;try{window.addEventListener('x',null,Object.defineProperty({},'passive',{get:function(){opt={passive:false};}}));}catch(e){}
+document.addEventListener('touchmove',move,opt);document.addEventListener('mousemove',move,false);
+document.addEventListener('touchend',drop,false);document.addEventListener('touchcancel',drop,false);document.addEventListener('mouseup',drop,false);
+window.addEventListener('resize',function(){for(var k in E)place(k);},false);
+
+/* ---------- son et réveil ---------- */
+var AC=window.AudioContext||window.webkitAudioContext,ac=null,beepT=null,ringing=false,snoozeAt=null,fired=load('cadre-sonne')||'',ringEnd=null;
+function soundOk(){return !!ac&&ac.state!=='suspended';}
+function unlock(){
+  if(!AC)return;
+  try{if(!ac)ac=new AC();if(ac.resume&&ac.state==='suspended')ac.resume();
+    var o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start(0);o.stop(ac.currentTime+.05);}catch(e){}
+}
+function chime(){
+  if(!ac)return;
+  var n=[523,659,784,1047],i,o,g,t=ac.currentTime+.05;
+  for(i=0;i<4;i++){o=ac.createOscillator();g=ac.createGain();o.type='triangle';o.frequency.value=n[i];
+    g.gain.setValueAtTime(0.0001,t+i*.22);g.gain.linearRampToValueAtTime(S.vol,t+i*.22+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.22+.5);
+    o.connect(g);g.connect(ac.destination);o.start(t+i*.22);o.stop(t+i*.22+.55);}
+}
+function ring(label,canSnooze){
+  if(ringing)hush();
+  ringing=true;$('ring').hidden=false;$('rlabel').innerHTML=label;$('snooze').hidden=!canSnooze;
+  chime();beepT=setInterval(chime,1700);ringEnd=setTimeout(hush,900000);tick();
+}
+function hush(){ringing=false;clearInterval(beepT);clearTimeout(ringEnd);$('ring').hidden=true;wake=new Date().getTime()+60000;}
+tap($('stop'),function(){snoozeAt=null;hush();});
+tap($('snooze'),function(){snoozeAt=new Date(new Date().getTime()+540000);hush();draw('alarm');});
+
+/* ---------- chaque seconde ---------- */
+var wake=0;
+function isNight(d){
+  var n=S.night,t=p2(d.getHours())+':'+p2(d.getMinutes());
+  if(!n.on||n.a===n.b)return false;
+  return n.a<n.b?(t>=n.a&&t<n.b):(t>=n.a||t<n.b);
+}
+function tick(){
+  var d=new Date(),hm=p2(d.getHours())+':'+p2(d.getMinutes()),k,i,a,key=iso(d)+hm;
+  for(k in E)draw(k);
+  if(fired!==key)for(i=0;i<S.alarms.length;i++){a=S.alarms[i];if(a.on&&a.t===hm&&a.d[d.getDay()]){fired=key;store('cadre-sonne',key);snoozeAt=null;ring('Bon matin !',true);break;}}
+  if(snoozeAt&&d>=snoozeAt){snoozeAt=null;ring('Bon matin !',true);}
+  if(tm.end&&d.getTime()>=tm.end){tm.end=0;tm.left=0;ring('La minuterie est terminée',false);}
+  if(ringing)$('rtime').innerHTML=d.getHours()+':'+p2(d.getMinutes());
+  var n=isNight(d)&&d.getTime()>wake&&!ringing&&!edit&&$('panel').hidden&&$('start').hidden;
+  if(n)$('ntime').innerHTML=d.getHours()+':'+p2(d.getMinutes());
+  if($('night').hidden===n){$('night').hidden=!n;if(!n)slide();}
+}
+tap($('night'),function(){wake=new Date().getTime()+60000;tick();});
+
+/* ---------- barre et plein écran ---------- */
+var barT=null;
+function bar(show){
+  clearTimeout(barT);var b=$('bar');b.hidden=!show;b.className=edit?'edit':'';if(!show)return;
+  b.innerHTML=edit?'<span style="font-size:18px;margin-right:12px">Glissez les widgets. − et + changent la taille.</span><button class="main">Terminé</button>'
+    :'<button>Photo suivante</button><button class="main">Réglages</button><button>Déplacer les widgets</button><button>Plein écran</button>';
+  var c=b.getElementsByTagName('button');
+  if(edit){tap(c[0],function(){edit=false;build();bar(false);});return;}
+  tap(c[0],function(){slide();bar(true);});
+  tap(c[1],function(){bar(false);openPanel('Widgets');});
+  tap(c[2],function(){edit=true;build();bar(true);});
+  tap(c[3],function(){fsToggle();bar(false);});
+  barT=setTimeout(function(){if(!edit)bar(false);},7000);
+}
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement;}
+function fsOn(){var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen||e.mozRequestFullScreen;if(f)try{var r=f.call(e);if(r&&r['catch'])r['catch'](function(){});}catch(x){}}
+function fsToggle(){if(fsEl()){var f=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen;if(f)f.call(document);}else fsOn();}
+$('stage').onclick=function(){if(!edit)bar($('bar').hidden);};
+document.addEventListener('click',unlock,true);
+function awake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen')['catch'](function(){});}catch(e){}}
+document.addEventListener('visibilitychange',awake,false);
+tap($('start'),function(){$('start').hidden=true;fsOn();awake();});
+setTimeout(function(){$('start').hidden=true;},20000);
+
+/* ---------- réglages ---------- */
+var TABS=['Widgets','Photos','Météo','Réveil','Nuit'];
+function openPanel(name){
+  var t=$('tabs'),i;t.innerHTML='';$('panel').hidden=false;$('panel').scrollTop=0;
+  for(i=0;i<TABS.length;i++)btn(t,TABS[i],TABS[i]===name?'btn on':'btn',(function(n){return function(){openPanel(n);};})(TABS[i]));
+  btn(t,'Fermer','btn',function(){$('panel').hidden=true;$('page').innerHTML='';build();});
+  P[name]($('page'));
+}
+function btn(p,txt,cls,fn){var b=document.createElement('button');b.className=cls;b.appendChild(document.createTextNode(txt));tap(b,fn);p.appendChild(b);return b;}
+function chk(id,on,txt){return '<label class="chk"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'>'+txt+'</label>';}
+function sel(id,val,o){var h='<select id="'+id+'">',i;for(i=0;i<o.length;i++)h+='<option value="'+o[i][0]+'"'+(String(o[i][0])===String(val)?' selected':'')+'>'+o[i][1]+'</option>';return h+'</select>';}
+function on(id,fn){$(id).onchange=function(){fn(this);save();};}
+var P={};
+P.Widgets=function(p){
+  var h='<h2>Widgets à afficher</h2><div class="row">',i;
+  for(i=0;i<ORDRE.length;i++)h+=chk('w-'+ORDRE[i],S.w[ORDRE[i]].on,NOMS[ORDRE[i]]);
+  h+='</div><div class="row">'+chk('sec',S.sec,'Afficher les secondes')+chk('cards',S.cards,'Fond foncé derrière les widgets')+'</div>'+
+    '<h2>Note</h2><div class="row"><textarea id="note"></textarea></div>'+
+    '<h2>Compte à rebours</h2><div class="row"><label for="cn">Événement</label><input type="text" id="cn" placeholder="la relâche"></div><div class="row"><label for="cd">Date</label><input type="date" id="cd"></div>';
+  p.innerHTML=h;
+  for(i=0;i<ORDRE.length;i++)(function(k){on('w-'+k,function(e){S.w[k].on=e.checked?1:0;});})(ORDRE[i]);
+  on('sec',function(e){S.sec=e.checked?1:0;});on('cards',function(e){S.cards=e.checked?1:0;});
+  $('note').value=S.note;$('cn').value=S.count.n;$('cd').value=S.count.d;
+  $('note').oninput=function(){S.note=this.value;save();};
+  $('cn').oninput=function(){S.count.n=this.value;save();};
+  on('cd',function(e){S.count.d=/^\d{4}-\d\d-\d\d$/.test(e.value)?e.value:'';});
+};
+P.Photos=function(p){
+  p.innerHTML='<h2>Photos ('+ids.length+')</h2><div class="row"><span id="pick" class="btn main">Ajouter des photos<input type="file" id="files" accept="image/*" multiple></span><p class="help" id="msg">'+(db?'Les photos restent dans cette tablette. Elles ne sont pas envoyées sur Internet.':'Ce navigateur ne peut pas garder les photos : elles disparaîtront à la fermeture de la page.')+'</p></div>'+
+   '<div class="row"><label for="ev">Changer de photo</label>'+sel('ev',S.every,[[10,'toutes les 10 secondes'],[30,'toutes les 30 secondes'],[60,'chaque minute'],[300,'toutes les 5 minutes'],[1800,'toutes les 30 minutes']])+'</div>'+
+   '<div class="row"><label for="or">Ordre</label>'+sel('or',S.order,[['random','au hasard'],['seq','dans l’ordre d’ajout']])+'</div>'+
+   '<div class="row"><label for="ft">Cadrage</label>'+sel('ft',S.fit,[['auto','automatique'],['cover','remplir l’écran'],['whole','photo entière']])+'</div><div id="ths"></div><div id="more"></div>';
+  $('files').onchange=function(){if(this.files.length)importFiles(this.files,function(m,done){if(done){bag=[];if(!$('panel').hidden)P.Photos(p);slide();}if($('msg'))$('msg').innerHTML=m;});};
+  on('ev',function(e){S.every=+e.value;slide();});on('or',function(e){S.order=e.value;bag=[];idx=-1;});on('ft',function(e){S.fit=e.value;slide();});
+  var shown=0;
+  function page(){
+    var end=Math.min(ids.length,shown+30);
+    for(;shown<end;shown++)thumb(ids[shown]);
+    $('more').innerHTML='';
+    if(shown<ids.length)btn($('more'),'Voir plus de photos','btn',page);
+    if(ids.length){var sure=false,b=btn($('more'),'Retirer toutes les photos','btn',function(){
+      if(!sure){sure=true;b.innerHTML='Touchez encore pour tout retirer';return;}
+      var a=ids.slice(),i;for(i=0;i<a.length;i++)delImg(a[i]);bag=[];idx=-1;P.Photos(p);slide();});}
+  }
+  function thumb(id){
+    var e=document.createElement('div');e.className='th';$('ths').appendChild(e);
+    btn(e,'×','',function(){delImg(id);bag=[];e.parentNode.removeChild(e);shown--;p.getElementsByTagName('h2')[0].innerHTML='Photos ('+ids.length+')';if(showing===id)slide();});
+    getImg('thumb',id,function(d){if(d)e.style.backgroundImage='url('+d+')';});
+  }
+  page();
+};
+P['Météo']=function(p){
+  p.innerHTML='<h2>Ville</h2><div class="row">Ville choisie : <b>'+esc(S.city.n)+'</b></div><div class="row"><input type="text" id="q" placeholder="Nom de la ville"> <button class="btn main" id="go">Chercher</button><div id="res"></div></div><p class="help">Prévisions : Open-Meteo.com</p>';
+  tap($('go'),function(){
+    var q=$('q').value.replace(/^\s+|\s+$/g,''),R=$('res');if(!q)return;
+    R.innerHTML='<p class="help">Recherche…</p>';
+    xhr('https://geocoding-api.open-meteo.com/v1/search?count=6&language=fr&name='+encodeURIComponent(q),function(j){
+      if(!$('res'))return;
+      R.innerHTML=j?(j.results?'':'<p class="help">Aucune ville trouvée. Vérifiez l’orthographe.</p>'):'<p class="help">La recherche n’a pas fonctionné. Vérifiez le Wi-Fi.</p>';
+      if(j&&j.results)for(var i=0;i<j.results.length;i++)(function(r){
+        btn(R,r.name+(r.admin1?', '+r.admin1:'')+(r.country?', '+r.country:''),'btn',function(){S.city={n:r.name,a:r.latitude,o:r.longitude};WX=null;save();getWx();P['Météo'](p);});})(j.results[i]);
+    });
+  });
+};
+P['Réveil']=function(p){
+  var h='<h2>Réveils</h2>',i,j;
+  for(i=0;i<S.alarms.length;i++){h+='<div class="row">'+chk('a'+i,S.alarms[i].on,'Réveil '+(i+1))+'<input type="time" id="t'+i+'" value="'+S.alarms[i].t+'"><div>';
+    for(j=0;j<7;j++)h+='<button class="dayb'+(S.alarms[i].d[j]?' on':'')+'" data-a="'+i+'" data-d="'+j+'">'+JOURS[j].slice(0,3)+'</button>';h+='</div></div>';}
+  h+='<div class="row"><label for="vol">Volume</label>'+sel('vol',S.vol,[[.25,'doux'],[.7,'moyen'],[1,'fort']])+' <button class="btn" id="try">Essayer</button></div><p class="help">Pour sonner, cette page doit rester ouverte, avec l’écran allumé. Montez aussi le volume de la tablette.</p>';
+  p.innerHTML=h;
+  for(i=0;i<S.alarms.length;i++)(function(a,i){
+    on('a'+i,function(e){a.on=e.checked?1:0;if(a.on)S.w.alarm.on=1;});on('t'+i,function(e){if(/^\d\d:\d\d/.test(e.value))a.t=e.value.slice(0,5);});})(S.alarms[i],i);
+  var b=p.querySelectorAll('.dayb');
+  for(i=0;i<b.length;i++)tap(b[i],function(e){var t=e.target,a=S.alarms[t.getAttribute('data-a')],d=t.getAttribute('data-d');a.d[d]=a.d[d]?0:1;t.className='dayb'+(a.d[d]?' on':'');save();});
+  on('vol',function(e){S.vol=+e.value;});tap($('try'),function(){unlock();chime();});
+};
+P.Nuit=function(p){
+  p.innerHTML='<h2>Mode nuit</h2><div class="row">'+chk('n',S.night.on,'Écran noir avec l’heure seulement')+'</div><div class="row"><label for="na">Début</label><input type="time" id="na" value="'+S.night.a+'"></div><div class="row"><label for="nb">Fin</label><input type="time" id="nb" value="'+S.night.b+'"></div><p class="help">Touchez l’écran la nuit pour revoir le cadre pendant une minute.</p>';
+  on('n',function(e){S.night.on=e.checked?1:0;wake=0;});
+  on('na',function(e){if(e.value)S.night.a=e.value.slice(0,5);});on('nb',function(e){if(e.value)S.night.b=e.value.slice(0,5);});
+};
+
+/* ---------- départ ---------- */
+build();tick();setInterval(tick,1000);getWx();
+openDb(slide);
+})();
+</script>
+</body>
+</html>
