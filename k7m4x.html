@@ -35,10 +35,9 @@ button{cursor:pointer}
 .w .day{font-size:1.75em;font-weight:500}
 .w .sub{font-size:1.15em}
 .w svg{display:block}
-.w.edit{outline:2px dashed #ffd07a;background:rgba(10,18,23,.6);cursor:move}
-.w .tools{display:none;position:absolute;top:0;right:0;font-size:18px;text-shadow:none;z-index:2}
-.w.edit .tools{display:block}
-.tools button{width:44px;height:44px;border:0;background:#ffd07a;color:#14201f;font-size:24px;font-weight:700;margin-left:2px;padding:0;border-radius:4px}
+.w{cursor:move}
+.w.sel{outline:2px dashed #ffd07a;background:rgba(10,18,23,.6)}
+.w.drag{outline:2px solid #ffd07a;background:rgba(10,18,23,.75);z-index:3}
 .wx td{padding:0;vertical-align:middle}
 .wx .temp{font-size:3.6em;font-weight:300;line-height:1;padding-left:.12em}
 .days{margin-top:.5em;border-collapse:collapse}
@@ -57,9 +56,18 @@ button{cursor:pointer}
 .note{white-space:pre-wrap;max-width:20em;font-size:1.5em;line-height:1.3}
 .w .mini{border:0;background:rgba(255,255,255,.22);border-radius:.4em;padding:.45em .7em;margin:.4em .3em 0 0;min-height:40px}
 .small{font-size:.85em}
-/* barre */
-#bar{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:10px;background:rgba(10,18,23,.9);z-index:20}
-#bar.edit{left:50%;right:auto;-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:2px 12px;border-radius:8px 8px 0 0}
+/* bouton ••• et tiroir des widgets */
+#dots{position:absolute;left:50%;bottom:8px;margin-left:-36px;width:72px;height:48px;border:0;border-radius:24px;background:rgba(10,18,23,.5);z-index:14;padding:0;opacity:.75}
+#dots i{display:inline-block;width:8px;height:8px;border-radius:4px;background:#fff;margin:0 4px}
+#bar{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:8px 8px 10px;background:rgba(10,18,23,.94);z-index:20;-webkit-transition:opacity .15s;transition:opacity .15s;max-height:75%;overflow:auto}
+#bar.away{opacity:0;pointer-events:none}
+#say{font-size:18px;min-height:56px;line-height:56px}
+#say button{vertical-align:middle;line-height:1.2}
+#say b{color:#ffd07a;font-weight:500;margin-right:10px}
+#bar .tile{width:104px;height:84px;padding:6px 2px;margin:3px;vertical-align:top;font-size:14px;line-height:1.15;background:#22323a;overflow:hidden}
+#bar .tile svg{display:block;margin:2px auto 5px}
+#bar .tile.on{background:#ffd07a;color:#14201f}
+#bar .sz{width:60px;font-size:28px;padding:0;font-weight:700}
 #bar button,.btn{border:0;border-radius:6px;background:#2a3a42;color:#fff;font-size:18px;min-height:48px;padding:8px 18px;margin:4px}
 #bar button.main,.btn.main,.btn.on{background:#ffd07a;color:#14201f;font-weight:700}
 /* réglages */
@@ -101,6 +109,7 @@ button{cursor:pointer}
   <div id="widgets" class="full"></div>
 </div>
 <div id="night" class="full" hidden><div class="mid"><div id="ntime"></div></div></div>
+<button id="dots" aria-label="Choisir les widgets"><i></i><i></i><i></i></button>
 <div id="bar" hidden></div>
 <div id="panel" class="full" hidden><div id="tabs"></div><div id="page" class="page"></div></div>
 <div id="start" class="full"><div class="mid"><div>Touchez l’écran pour démarrer</div><p>Ce toucher permet le plein écran et la sonnerie du réveil.</p></div></div>
@@ -114,7 +123,7 @@ function p2(n){return (n<10?'0':'')+n;}
 function tap(el,fn){el.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();fn(e);};}
 var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-var NOMS={clock:'Heure',dial:'Horloge à aiguilles',date:'Date',weather:'Météo',alarm:'Prochain réveil',calendar:'Calendrier du mois',count:'Compte à rebours',timer:'Minuterie',note:'Note',thought:'Pensée du jour',sun:'Lever et coucher du soleil'};
+var NOMS={clock:'Heure',dial:'Horloge à aiguilles',date:'Date',weather:'Météo',alarm:'Prochain réveil',calendar:'Calendrier du mois',count:'Compte à rebours',timer:'Minuterie',note:'Note',thought:'Pensée du jour',sun:'Lever et coucher'};
 var ORDRE=['clock','dial','date','weather','sun','thought','alarm','calendar','count','timer','note'];
 
 /* ---------- réglages ---------- */
@@ -483,7 +492,7 @@ function timerClick(v){
 }
 
 /* ---------- affichage des widgets ---------- */
-var E={},last={},edit=false;
+var E={},last={},sel=null;
 function unit(){return Math.max(11,Math.min(window.innerWidth,window.innerHeight)/42);}
 function place(k){
   var e=E[k],c=S.w[k];if(!e)return;
@@ -503,34 +512,59 @@ function build(){
   $('stage').className='full'+(S.cards?' cards':'');
   for(i=0;i<ORDRE.length;i++)if(S.w[ORDRE[i]].on)make(ORDRE[i]);
   function make(k){
-    var e=document.createElement('div');e.className='w'+(edit?' edit':'');
-    e.innerHTML='<div></div><div class="tools"><button aria-label="Plus petit">−</button><button aria-label="Plus grand">+</button><button aria-label="Retirer">×</button></div>';
+    var e=document.createElement('div');e.className='w'+(k===sel?' sel':'');
+    e.innerHTML='<div></div>';
     box.appendChild(e);E[k]=e;draw(k);place(k);
-    var b=e.lastChild.children;
-    function z(f){S.w[k].z=Math.max(.5,Math.min(4,S.w[k].z*f));place(k);save();}
-    tap(b[0],function(){z(1/1.15);});tap(b[1],function(){z(1.15);});
-    tap(b[2],function(){S.w[k].on=0;save();build();});
     e.addEventListener('touchstart',function(v){grab(v,k);},false);
     e.addEventListener('mousedown',function(v){grab(v,k);},false);
-    if(k==='timer')e.firstChild.onclick=function(v){var t=v.target.getAttribute('data-t');if(t!==null&&!edit){v.stopPropagation();timerClick(t);}};
+    tap(e,function(){if(new Date().getTime()-moved<400)return;pick(k);bar(true);});
+    if(k==='timer')e.firstChild.onclick=function(v){var t=v.target.getAttribute('data-t');if(t!==null){v.stopPropagation();timerClick(t);}};
   }
 }
-var drag=null;
+var drag=null,moved=0;
 function pt(v){return v.touches&&v.touches.length?v.touches[0]:v;}
+/* On glisse un widget directement ; un simple toucher le choisit. */
 function grab(v,k){
-  if(!edit||v.target.tagName==='BUTTON'&&v.target.parentNode.className==='tools')return;
-  var p=pt(v),e=E[k];v.preventDefault();
-  drag={k:k,dx:p.clientX-e.offsetLeft,dy:p.clientY-e.offsetTop};
+  if(v.target.tagName==='BUTTON'||(v.touches&&v.touches.length>1))return;
+  var p=pt(v),e=E[k];
+  drag={k:k,dx:p.clientX-e.offsetLeft,dy:p.clientY-e.offsetTop,x:p.clientX,y:p.clientY,on:false};
 }
 function move(v){
   if(!drag)return;
-  var p=pt(v),e=E[drag.k],W=window.innerWidth-e.offsetWidth,H=window.innerHeight-e.offsetHeight,c=S.w[drag.k];
-  v.preventDefault();
+  var p=pt(v),e=E[drag.k],c=S.w[drag.k],W,H;
+  if(v.cancelable!==false)v.preventDefault();
+  if(!e){drag=null;return;}
+  if(!drag.on){
+    if(Math.abs(p.clientX-drag.x)+Math.abs(p.clientY-drag.y)<10)return;
+    drag.on=true;pick(drag.k);e.className='w sel drag';$('bar').className='away';
+  }
+  W=window.innerWidth-e.offsetWidth;H=window.innerHeight-e.offsetHeight;
   c.x=W>0?Math.max(0,Math.min(1,(p.clientX-drag.dx)/W)):0;
   c.y=H>0?Math.max(0,Math.min(1,(p.clientY-drag.dy)/H)):0;
   place(drag.k);
 }
-function drop(){if(drag){drag=null;save();}}
+function drop(){
+  if(!drag)return;
+  var d=drag;drag=null;
+  if(d.on){moved=new Date().getTime();save();$('bar').className='';if($('bar').hidden)pick(null);else{pick(d.k);bar(true);}}
+}
+function pick(k){sel=k;for(var i in E)E[i].className='w'+(i===k?' sel':'');}
+/* Un widget qu'on ajoute va à sa place habituelle, ou à l'endroit libre le plus proche. */
+function settle(k){
+  var e=E[k],c=S.w[k],W=window.innerWidth,H=window.innerHeight,w=e.offsetWidth,h=e.offsetHeight,best=null,i,j,q,B=$('bar').hidden?0:$('bar').offsetHeight;
+  function hit(x,y){
+    var l=x*(W-w),t=y*(H-h),n=0,o,z;
+    function area(a,b,c,d){return Math.max(0,Math.min(l+w,a+c)-Math.max(l,a))*Math.max(0,Math.min(t+h,b+d)-Math.max(t,b));}
+    for(z in E)if(z!==k){o=E[z];n+=area(o.offsetLeft,o.offsetTop,o.offsetWidth,o.offsetHeight);}
+    return n+area(0,H-Math.max(B,60),W,Math.max(B,60))*.5;
+  }
+  if(hit(c.x,c.y)===0)return;
+  for(i=0;i<=8;i++)for(j=0;j<=8;j++){
+    var x=.02+i*.12,y=.03+j*.117;q=hit(x,y)+200*(Math.abs(x-c.x)+Math.abs(y-c.y));
+    if(!best||q<best.q)best={q:q,x:x,y:y};
+  }
+  c.x=best.x;c.y=best.y;place(k);
+}
 var opt=false;try{window.addEventListener('x',null,Object.defineProperty({},'passive',{get:function(){opt={passive:false};}}));}catch(e){}
 document.addEventListener('touchmove',move,opt);document.addEventListener('mousemove',move,false);
 document.addEventListener('touchend',drop,false);document.addEventListener('touchcancel',drop,false);document.addEventListener('mouseup',drop,false);
@@ -575,7 +609,7 @@ function tick(){
   if(tm.end&&d.getTime()>=tm.end){tm.end=0;tm.left=0;ring('La minuterie est terminée',false);}
   if(ringing)$('rtime').innerHTML=d.getHours()+':'+p2(d.getMinutes());
   if(jour!==iso(d)){if(jour)slide();jour=iso(d);}
-  var n=isNight(d)&&d.getTime()>wake&&!ringing&&!edit&&$('panel').hidden&&$('start').hidden;
+  var n=isNight(d)&&d.getTime()>wake&&!ringing&&$('bar').hidden&&$('panel').hidden&&$('start').hidden;
   if(n)$('ntime').innerHTML=d.getHours()+':'+p2(d.getMinutes());
   if($('night').hidden===n){$('night').hidden=!n;if(!n)slide();}
 }
@@ -583,18 +617,50 @@ tap($('night'),function(){wake=new Date().getTime()+60000;tick();});
 
 /* ---------- barre et plein écran ---------- */
 var barT=null;
+var IC={
+  clock:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 10v4M12 10.500v.1M12 13.500v.1M17 10v4"/>',
+  dial:'<circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l4 2.500"/>',
+  date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.500V7M16 2.500V7M12 13v5"/>',
+  weather:'<circle cx="8.500" cy="8" r="3.500"/><path d="M8.500 1.500v1M2 8h1M4 3.500l.7.7M13 3.500l-.7.7M9 20h9a3.500 3.500 0 0 0 0-7 5 5 0 0 0-9.500 1A3 3 0 0 0 9 20z"/>',
+  sun:'<path d="M2 20h20M6 20a6 6 0 0 1 12 0M12 10V3M9 6l3-3 3 3M3.500 13l1.500 1M20.500 13L19 14"/>',
+  thought:'<path d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17h-9l-5 4v-4H4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4zM7 9h10M7 12.500h6"/>',
+  alarm:'<circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M2.500 6.500l4-3.500M21.500 6.500l-4-3.500"/>',
+  calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/>',
+  count:'<path d="M6 2.500h12M6 21.500h12M7 2.500c0 6 10 6.500 10 9.500s-10 3.500-10 9.500M17 2.500c0 6-10 6.500-10 9.500s10 3.500 10 9.500"/>',
+  timer:'<circle cx="12" cy="14" r="8"/><path d="M12 14V9.500M9.500 2.500h5M12 2.500V6M18.500 7l1.500-1.500"/>',
+  note:'<path d="M5 3h14v12l-6 6H5zM13 21v-6h6M8 8h8M8 11.500h5"/>'};
 function bar(show){
-  clearTimeout(barT);var b=$('bar');b.hidden=!show;b.className=edit?'edit':'';if(!show)return;
-  b.innerHTML=edit?'<span style="font-size:18px;margin-right:12px">Glissez les widgets. − et + changent la taille.</span><button class="main">Terminé</button>'
-    :'<button>Image suivante</button><button class="main">Réglages</button><button>Déplacer les widgets</button><button>'+(fsEl()?'Quitter le plein écran':'Plein écran')+'</button>';
-  var c=b.getElementsByTagName('button');
-  if(edit){tap(c[0],function(){edit=false;build();bar(false);});return;}
-  tap(c[0],function(){slide(true);bar(true);});
-  tap(c[1],function(){bar(false);openPanel('Widgets');});
-  tap(c[2],function(){edit=true;build();bar(true);});
-  tap(c[3],fsToggle);
-  barT=setTimeout(function(){if(!edit)bar(false);},7000);
+  clearTimeout(barT);
+  var b=$('bar'),i,g,top=b.scrollTop;b.hidden=!show;b.className='';$('dots').hidden=show;
+  if(!show){pick(null);return;}
+  if(sel&&!E[sel])sel=null;
+  b.innerHTML='<div id="say"></div><div id="tiles"></div><div id="cmd"></div>';
+  var y=$('say');
+  if(sel){
+    y.innerHTML='<b>'+NOMS[sel]+'</b>';
+    btn(y,'−','sz',function(){size(1/1.15);});btn(y,'+','sz',function(){size(1.15);});
+    btn(y,'Retirer','',function(){S.w[sel].on=0;save();sel=null;build();bar(true);});
+  }else y.innerHTML='Touchez une case pour ajouter ou retirer un widget. Glissez les widgets avec le doigt.';
+  g=$('tiles');
+  for(i=0;i<ORDRE.length;i++)tile(ORDRE[i]);
+  function tile(k){
+    var t=btn(g,'','tile'+(S.w[k].on?' on':''),function(){
+      if(S.w[k].on){S.w[k].on=0;if(sel===k)sel=null;build();}
+      else{S.w[k].on=1;sel=k;build();settle(k);}
+      save();bar(true);
+    });
+    t.innerHTML='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>'+NOMS[k];
+  }
+  function size(f){var c=S.w[sel];c.z=Math.max(.5,Math.min(4,c.z*f));place(sel);save();later();}
+  g=$('cmd');
+  btn(g,'Image suivante','',function(){slide(true);later();});
+  btn(g,'Réglages','',function(){bar(false);openPanel('Widgets');});
+  btn(g,fsEl()?'Quitter le plein écran':'Plein écran','',fsToggle);
+  btn(g,'Fermer','main',function(){bar(false);});
+  b.scrollTop=top;later();
 }
+function later(){clearTimeout(barT);barT=setTimeout(function(){if(!drag)bar(false);},60000);}
+tap($('dots'),function(){bar(true);});
 var wantFs=true;
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement||document.mozFullScreenElement;}
 function fsOn(){var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen||e.mozRequestFullScreen;if(f&&!fsEl())try{var r=f.call(e);if(r&&r['catch'])r['catch'](function(){});}catch(x){}}
@@ -602,7 +668,7 @@ function fsToggle(){
   if(fsEl()){wantFs=false;var f=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen||document.mozCancelFullScreen;if(f)f.call(document);bar(false);return;}
   wantFs=true;fsOn();bar(false);
   setTimeout(function(){if(fsEl())return;
-    bar(true);clearTimeout(barT);$('bar').innerHTML='<span style="font-size:18px">Ce navigateur refuse le plein écran. Dans son menu, choisissez « Ajouter à l’écran d’accueil », puis ouvrez le cadre avec cette icône.</span><button class="main">OK</button>';
+    bar(true);clearTimeout(barT);$('bar').innerHTML='<span style="font-size:18px;line-height:1.4">Ce navigateur refuse le plein écran. Dans son menu, choisissez « Ajouter à l’écran d’accueil », puis ouvrez le cadre avec cette icône.</span><button class="main">OK</button>';
     tap($('bar').getElementsByTagName('button')[0],function(){bar(false);});},1500);
 }
 /* Le plein écran se perd (choix de photos, touche Retour) : le prochain toucher du cadre le remet. */
@@ -611,7 +677,7 @@ document.addEventListener('click',function(e){
   while(n&&n!==document){if(n.id==='bar'||n.id==='panel')return;n=n.parentNode;}
   if(wantFs)fsOn();
 },true);
-$('stage').onclick=function(){if(!edit)bar($('bar').hidden);};
+$('stage').onclick=function(){if(new Date().getTime()-moved>400)bar($('bar').hidden);};
 document.addEventListener('click',unlock,true);
 function awake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen')['catch'](function(){});}catch(e){}}
 document.addEventListener('visibilitychange',awake,false);
